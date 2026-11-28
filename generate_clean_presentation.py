@@ -25,7 +25,7 @@ BURGUNDY = RGBColor(148, 36, 44)     # Restrained emphasis for warnings/weakness
 
 FONT_NAME = "Segoe UI"
 FONT_MONO = "Consolas"
-TOTAL_SLIDES = 18
+TOTAL_SLIDES = 19
 BURGUNDY_SOFT = RGBColor(250, 241, 242)  # Very subtle soft blush tint for gradient-update steps
 
 
@@ -1164,10 +1164,54 @@ def build_presentation() -> None:
     )
 
     # =========================================================================
-    # SLIDE 17: SONUÇ VE TARTIŞMA (Q&A)
+    # SLIDE 18 (YENİ): 2020 (GPT-3) vs. GÜNÜMÜZ MODELLERİ
+    # =========================================================================
+    s18_cmp = prs.slides.add_slide(blank)
+    add_header_footer(s18_cmp, "Günümüzle Kıyaslama", "2020'deki GPT-3 ile Bugünün Modelleri Arasında Ne Değişti?", 18)
+
+    add_bullets(
+        s18_cmp, 0.75, 1.52, 5.50, 3.85,
+        [
+            ("Veri ve Verimlilik: ", "300B tokenla tek seferlik yoğun ön-eğitim (~1.7 token/param); tüm 175B parametre her tokenda aktif."),
+            ("Kısa Bağlam Penceresi: ", "Yalnızca 2.048 token (~3–4 sayfa); uzun belgeler veya kod depoları sığmaz."),
+            ("Tek Adımda Tahmin: ", "Ara düşünme adımı ve araç kullanımı yok; bu yüzden çok basamaklı aritmetik ve güncel bilgi zayıf."),
+            ("Sadece İngilizce Ağırlıklı Metin: ", "Görsel/ses yok, yönerge hizalaması (RLHF) yok; açık ağırlıklı (open-weights) sürümü yok."),
+        ],
+        font_size=14.4, space_after=12,
+        heading="2020: GPT-3 (175B)", heading_color=MUTED,
+    )
+
+    add_line(s18_cmp, 6.66, 1.52, 6.66, 5.35, RULE, 0.9)
+
+    add_bullets(
+        s18_cmp, 7.05, 1.52, 5.53, 3.85,
+        [
+            ("Ölçek ve Verimlilik: ", "15T+ tokenla eğitim; Mixture-of-Experts (MoE) sayesinde her tokenda yalnızca küçük bir alt küme çalışır."),
+            ("Dev Bağlam Penceresi: ", "128K – 1M+ token; tüm kitaplar ve büyük kod tabanları tek prompt'a sığar."),
+            ("Akıl Yürütme ve Araçlar: ", "Test-zamanı düşünme (o1/o3, R1), kod çalıştırma ve web/RAG aramasıyla aritmetik ve olgusal hatalar aşılır."),
+            ("Çok Modlu ve Erişilebilir: ", "Metin, görüntü ve ses bir arada (GPT-4o, Gemini); Llama ve DeepSeek gibi güçlü açık modeller mevcut."),
+        ],
+        font_size=14.4, space_after=12,
+        heading="Günümüz (GPT-4o/o3, Gemini, Claude, Llama/R1)", heading_color=NAVY,
+    )
+
+    add_note_strip(
+        s18_cmp, 0.75, 5.62, 11.83, 1.00,
+        "2020 makalesi neden hâlâ önemli? ",
+        "Bugünün modelleri daha verimli, çok modlu ve araç kullanabiliyor olsa da hepsinin çekirdeğinde hâlâ bu makalenin kanıtladığı 'büyük ön-eğitim + bağlam içi öğrenme' paradigması yatmaktadır.",
+        font_size=14.5,
+    )
+
+    set_notes(
+        s18_cmp,
+        "Bu makale 2020'de yazıldığı için günümüz modelleriyle kıyaslamak sunumu çok günceller. 6 yılda dört şey kökten değişti: 1) Veri 300B tokendan 15 trilyon+ tokene çıktı ve MoE ile aktif parametre azaltıldı. 2) Bağlam penceresi 2.048 tokendan 128K–1M+ seviyesine ulaştı. 3) GPT-3'ün başarısız olduğu çok basamaklı matematik ve güncel bilgi sorunları, test-zamanı akıl yürütme (reasoning) ve araç/arama kullanımıyla aşıldı. 4) Çok modlu ve açık ağırlıklı modeller standartlaştı. Ama temel paradigma hâlâ GPT-3'ün kurduğu paradigma.",
+    )
+
+    # =========================================================================
+    # SLIDE 19: SONUÇ VE TARTIŞMA (Q&A)
     # =========================================================================
     s17 = prs.slides.add_slide(blank)
-    add_header_footer(s17, "Sonuç ve Tartışma", "Temel Çıkarımlar ve Tartışma Soruları", 18)
+    add_header_footer(s17, "Sonuç ve Tartışma", "Temel Çıkarımlar ve Tartışma Soruları", 19)
 
     add_bullets(
         s17, 0.75, 1.60, 5.60, 4.40,

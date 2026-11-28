@@ -1,4 +1,4 @@
-# GPT-3 Sade Sunum Anlatım Rehberi (18 Slayt)
+# GPT-3 Sade Sunum Anlatım Rehberi (19 Slayt)
 
 **Sunum Dosyası:** [GPT3_Sade_Yuksek_Lisans_Sunumu.pptx](file:///c:/Users/90535/source/yüksek_lisans/makine öğrenmesi_sunum/GPT3_Sade_Yuksek_Lisans_Sunumu.pptx)  
 **Makale:** *Language Models are Few-Shot Learners* — Tom B. Brown et al. (OpenAI, NeurIPS 2020, `arXiv:2005.14165`)  
@@ -15,7 +15,7 @@
 | **1. Giriş ve Ana Fikir** | Slayt 1–6 | Makale neyi değiştirdi? Fine-Tuning neden sorunlu? Meta-Learning, 0S/1S/FS & Fine-Tuning adım adım | ~7 dk |
 | **2. Mimari, Veri ve Ölçek** | Slayt 7–9 | GPT-3 modeli, 45 TB → 570 GB veri temizliği, 6ND ve Güç Yasası | ~5 dk |
 | **3. Deneysel Sonuçlar** | Slayt 10–13 | Dil/QA/Çeviri, SuperGLUE, Aritmetik ("ezber mi?"), Sahte Haber testi | ~6 dk |
-| **4. Eleştiri, Etik ve Bugün** | Slayt 14–18 | Veri kirlenmesi, GPT-3'ün çöktüğü yerler, toplumsal etki, 2020→Bugün & Q&A | ~6 dk |
+| **4. Eleştiri, Etik ve Bugün** | Slayt 14–19 | Veri kirlenmesi, çöktüğü yerler, toplumsal etki, 2020→Bugün kıyası & Q&A | ~7 dk |
 
 ---
 
@@ -237,11 +237,27 @@
   > - **Çok basamaklı aritmetik ve mantık çöküşü** $\rightarrow$ Hesabı tek ileri geçişe sıkıştırmak yerine ara adımlara yayan **Chain-of-Thought** yaklaşımını doğurdu.
   > - **175B parametreye 300B token dengesi** (~1.7 token/parametre) $\rightarrow$ 2022'de **Chinchilla Yasası** ile revize edildi; optimal oranın parametre başına ~20 token olduğu kanıtlandı.
   > - **Fiziksel dünya eksikliği** $\rightarrow$ Bugün kullandığımız **GPT-4o ve Gemini** gibi çok modlu (*multimodal*) modellerle kapatılmaya çalışılıyor."
+- **Geçiş:** *"Peki 2020'de yazılan bu makale bugünkü modern modellerle karşılaştırıldığında nerede duruyor? Bir de ona bakalım."*
+
+---
+
+### Slayt 18 — 2020'deki GPT-3 ile Bugünün Modelleri Arasında Ne Değişti? (~1.5 dk)
+- **Bu Slaytın Tek Mesajı:** 6 yılda veri, bağlam penceresi, akıl yürütme ve çok modluluk katlanarak gelişti; ancak hepsinin çekirdeğinde hâlâ GPT-3'ün kurduğu "ön-eğitim + bağlam içi öğrenme" paradigması var.
+- **Nereye İşaret Etmeli?** Solda 2020 sınırlarını (2.048 token, tek adımda tahmin), sağda bugünün çözümlerini (128K–1M+ bağlam, test-zamanı akıl yürütme ve araç kullanımı) karşılıklı göster.
+- **Konuşma Metni:**
+  > "Sonuçta bu makale 2020 yılında yazıldı; aradan geçen sürede modeller çok değişti. Bu kıyaslamayı 4 başlıkta netleştirebiliriz:
+  >
+  > 1. **Veri ve Verimlilik:** GPT-3 300 milyar token görmüştü ve her tokenda 175B parametrenin tamamını çalıştırıyordu. Bugün 15 trilyon+ tokenla eğitilen ve *Mixture-of-Experts* ile her tokenda sadece küçük bir alt kümeyi aktive eden çok daha verimli modeller var.
+  > 2. **Bağlam Penceresi:** GPT-3'te sığdırabildiğimiz alan sadece 2.048 tokendı (3–4 sayfa). Bugün 128 bin ile 1 milyon+ token arası bağlamla koca kitapları veya kod depolarını tek seferde verebiliyoruz.
+  > 3. **Akıl Yürütme ve Araçlar:** GPT-3'ün zorlandığı çok basamaklı aritmetik ve güncel bilgi sorunu, test anında adım adım düşünen *reasoning* modelleriyle (o1/o3, R1) ve kod çalıştırma/web arama araçlarıyla aşıldı.
+  > 4. **Çok Modluluk ve Erişilebilirlik:** Artık metinle birlikte görüntü ve sesi doğal işleyen (GPT-4o, Gemini) ve Llama/DeepSeek gibi açık ağırlıklı modeller standart hale geldi.
+  >
+  > Ama alttaki nokta çok önemli: Teknoloji ne kadar ilerlerse ilerlesin, hepsinin temelinde hâlâ bu makalenin kanıtladığı *'büyük ön-eğitim + bağlam içi öğrenme'* fikri yatıyor."
 - **Geçiş:** *"Toparlamak gerekirse son slaydımızda makalenin kalıcı katkıları ve tartışma sorularımızla bitirelim."*
 
 ---
 
-### Slayt 18 — Temel Çıkarımlar ve Tartışma Soruları (~1 dk)
+### Slayt 19 — Temel Çıkarımlar ve Tartışma Soruları (~1 dk)
 - **Bu Slaytın Tek Mesajı:** GPT-3 gradyansız adaptasyonu kanıtladı, ölçekleme yasasını doğruladı ve veri kirlenmesi/etikte şeffaflık standardı koydu.
 - **Konuşma Metni:**
   > "Özetlersek Brown ve arkadaşlarının 2020 çalışması üç kalıcı miras bıraktı: Tek bir dev modelin ağırlık güncellemeden (*in-context learning*) rekabetçi sonuçlar verebileceğini kanıtladı, güç yasası ölçeklemesinin devamlılığını gösterdi ve veri kirlenmesi ile önyargı analizinde dürüst bir bilimsel standart belirledi.

@@ -25,7 +25,7 @@ BURGUNDY = RGBColor(148, 36, 44)     # Restrained emphasis for warnings/weakness
 
 FONT_NAME = "Segoe UI"
 FONT_MONO = "Consolas"
-TOTAL_SLIDES = 19
+TOTAL_SLIDES = 18
 BURGUNDY_SOFT = RGBColor(250, 241, 242)  # Very subtle soft blush tint for gradient-update steps
 
 
@@ -39,6 +39,15 @@ def add_line(slide, x1: float, y1: float, x2: float, y2: float, color: RGBColor 
     conn = slide.shapes.add_connector(1, Inches(x1), Inches(y1), Inches(x2), Inches(y2))
     conn.line.color.rgb = color
     conn.line.width = Pt(pt)
+
+
+def add_arrow_line(slide, x1: float, y1: float, x2: float, y2: float, color: RGBColor = NAVY, pt: float = 1.75) -> None:
+    """Add a crisp vector connector line with a clean triangle arrowhead at the end."""
+    conn = slide.shapes.add_connector(1, Inches(x1), Inches(y1), Inches(x2), Inches(y2))
+    conn.line.color.rgb = color
+    conn.line.width = Pt(pt)
+    ln = conn.line._get_or_add_ln()
+    ln.append(parse_xml(f'<a:tailEnd {nsdecls("a")} type="triangle" w="med" len="med"/>'))
 
 
 def tr_upper(s: str) -> str:
@@ -501,37 +510,289 @@ def build_presentation() -> None:
     )
 
     # =========================================================================
-    # SLIDE 4: META-LEARNING (Figure 1.1 wide layout)
+    # SLIDE 4: META-LEARNING (Native academic diagram: Outer Loop vs Inner Loop)
     # =========================================================================
     s4 = prs.slides.add_slide(blank)
     add_header_footer(s4, "Ana Mekanizma", "Nasıl Çalışıyor? Meta-Öğrenme (Dış ve İç Döngü)", 4)
 
-    add_bullets(
-        s4, 0.75, 1.48, 5.65, 1.75,
-        [
-            ("Dış Döngü (Outer Loop — Ön-Eğitim): ",
-             "300 milyar token okunurken gradyan inişi (SGD/Adam) ile ağırlıklar güncellenir; dilbilgisi, genel kültür ve örüntü tanıma becerileri ağırlıklara işlenir."),
-        ],
-        font_size=14.5, space_after=6,
-    )
+    # --- 1. OUTER LOOP BAND (Burgundy = weight updates Δθ ≠ 0, matching Slide 6) ---
+    ol_y, ol_h = 1.40, 1.24
+    ol_box = s4.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(0.75), Inches(ol_y), Inches(11.83), Inches(ol_h))
+    ol_box.fill.solid()
+    ol_box.fill.fore_color.rgb = BURGUNDY_SOFT
+    ol_box.line.color.rgb = BURGUNDY
+    ol_box.line.width = Pt(0.9)
 
-    add_bullets(
-        s4, 6.75, 1.48, 5.83, 1.75,
-        [
-            ("İç Döngü (Inner Loop — In-Context): ",
-             "Çıkarım anında ağırlıklar hiç değişmez (Δθ = 0). Bağlamdaki birkaç örnek yalnızca ileri yayılım (forward pass) aktivasyonlarıyla doğru beceriyi tetikler."),
-        ],
-        font_size=14.5, space_after=6,
-    )
+    ol_bar = s4.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(0.75), Inches(ol_y), Inches(0.06), Inches(ol_h))
+    ol_bar.fill.solid()
+    ol_bar.fill.fore_color.rgb = BURGUNDY
+    ol_bar.line.fill.background()
 
-    add_picture_clean(
-        s4, "fig1_1_meta_learning.png", 1.15, 3.30, 11.0, 3.45,
-        "Şekil 1.1 (Makale s. 3): Üstte ağırlık güncelleyen dış döngü (ön-eğitim); altta ağırlık değiştirmeden çalışan iç döngü (bağlam içi öğrenme).",
+    # Outer loop title (left)
+    tb_olt = s4.shapes.add_textbox(Inches(0.96), Inches(ol_y + 0.08), Inches(6.90), Inches(0.30))
+    tf_olt = tb_olt.text_frame
+    tf_olt.margin_left = tf_olt.margin_right = tf_olt.margin_top = tf_olt.margin_bottom = 0
+    p_olt = tf_olt.paragraphs[0]
+    p_olt.alignment = PP_ALIGN.LEFT
+    r_olt = p_olt.add_run()
+    r_olt.text = "DIŞ DÖNGÜ (Outer Loop) — Gözetimsiz Ön-Eğitim"
+    r_olt.font.name = FONT_NAME
+    r_olt.font.size = Pt(14.5)
+    r_olt.font.bold = True
+    r_olt.font.color.rgb = BURGUNDY
+
+    # Outer loop badge (right)
+    tb_olb = s4.shapes.add_textbox(Inches(7.90), Inches(ol_y + 0.10), Inches(4.50), Inches(0.28))
+    tf_olb = tb_olb.text_frame
+    tf_olb.margin_left = tf_olb.margin_right = tf_olb.margin_top = tf_olb.margin_bottom = 0
+    p_olb = tf_olb.paragraphs[0]
+    p_olb.alignment = PP_ALIGN.RIGHT
+    r_olb = p_olb.add_run()
+    r_olb.text = "SGD / Adam  •  Δθ ≠ 0  •  300 Milyar Token"
+    r_olb.font.name = FONT_NAME
+    r_olb.font.size = Pt(11.5)
+    r_olb.font.bold = True
+    r_olb.font.color.rgb = BURGUNDY
+
+    # Outer loop concise explanation
+    tb_old = s4.shapes.add_textbox(Inches(0.96), Inches(ol_y + 0.41), Inches(11.44), Inches(0.42))
+    tf_old = tb_old.text_frame
+    tf_old.word_wrap = True
+    tf_old.margin_left = tf_old.margin_right = tf_old.margin_top = tf_old.margin_bottom = 0
+    p_old = tf_old.paragraphs[0]
+    p_old.alignment = PP_ALIGN.LEFT
+    p_old.line_spacing = 1.15
+    r_old = p_old.add_run()
+    r_old.text = (
+        "Model, internet metinlerinde 'sonraki kelimeyi tahmin et' hedefiyle eğitilirken aritmetik, "
+        "dilbilgisi, kelime düzeltme ve çeviri gibi binlerce alt beceriyi ağırlıklarına (θ) işler."
+    )
+    r_old.font.name = FONT_NAME
+    r_old.font.size = Pt(12.2)
+    r_old.font.color.rgb = INK
+
+    # Outer loop horizontal gradient-flow arrow
+    tb_olf = s4.shapes.add_textbox(Inches(0.96), Inches(ol_y + 0.89), Inches(4.65), Inches(0.24))
+    tf_olf = tb_olf.text_frame
+    tf_olf.margin_left = tf_olf.margin_right = tf_olf.margin_top = tf_olf.margin_bottom = 0
+    p_olf = tf_olf.paragraphs[0]
+    p_olf.alignment = PP_ALIGN.LEFT
+    r_olf = p_olf.add_run()
+    r_olf.text = "Eğitim boyunca ağırlıklar güncellenir (θ₀ → θ₁ → … → θ*)"
+    r_olf.font.name = FONT_NAME
+    r_olf.font.size = Pt(10.5)
+    r_olf.font.italic = True
+    r_olf.font.bold = True
+    r_olf.font.color.rgb = BURGUNDY
+
+    add_arrow_line(s4, 5.45, ol_y + 1.01, 12.36, ol_y + 1.01, BURGUNDY, 2.0)
+
+    # --- TRANSITION STRIP (Training ends -> Weights frozen) ---
+    tb_tr = s4.shapes.add_textbox(Inches(0.75), Inches(2.67), Inches(11.83), Inches(0.24))
+    tf_tr = tb_tr.text_frame
+    tf_tr.margin_left = tf_tr.margin_right = tf_tr.margin_top = tf_tr.margin_bottom = 0
+    p_tr = tf_tr.paragraphs[0]
+    p_tr.alignment = PP_ALIGN.CENTER
+    r_tr = p_tr.add_run()
+    r_tr.text = "↓   Eğitim tamamlanır, ağırlıklar dondurulur (θ sabit) — Çıkarım anında yalnızca bağlam içi öğrenme çalışır   ↓"
+    r_tr.font.name = FONT_NAME
+    r_tr.font.size = Pt(10.5)
+    r_tr.font.bold = True
+    r_tr.font.color.rgb = MUTED
+
+    # --- 2. INNER LOOP SECTION (Navy = frozen weights Δθ = 0) ---
+    il_y, il_h = 2.95, 2.84
+
+    # Left explanation panel for Inner Loop
+    il_panel = s4.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(0.75), Inches(il_y), Inches(2.30), Inches(il_h))
+    il_panel.fill.solid()
+    il_panel.fill.fore_color.rgb = SOFT_BG
+    il_panel.line.color.rgb = RULE
+    il_panel.line.width = Pt(0.75)
+
+    il_bar = s4.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(0.75), Inches(il_y), Inches(0.06), Inches(il_h))
+    il_bar.fill.solid()
+    il_bar.fill.fore_color.rgb = NAVY
+    il_bar.line.fill.background()
+
+    tb_il = s4.shapes.add_textbox(Inches(0.93), Inches(il_y + 0.14), Inches(2.02), Inches(il_h - 0.24))
+    tf_il = tb_il.text_frame
+    tf_il.word_wrap = True
+    tf_il.margin_left = tf_il.margin_right = tf_il.margin_top = tf_il.margin_bottom = 0
+
+    p_il1 = tf_il.paragraphs[0]
+    r_il1 = p_il1.add_run()
+    r_il1.text = "İÇ DÖNGÜ"
+    r_il1.font.name = FONT_NAME
+    r_il1.font.size = Pt(14.5)
+    r_il1.font.bold = True
+    r_il1.font.color.rgb = NAVY
+
+    p_il2 = tf_il.add_paragraph()
+    p_il2.space_after = Pt(8)
+    r_il2 = p_il2.add_run()
+    r_il2.text = "(Inner Loop — In-Context)"
+    r_il2.font.name = FONT_NAME
+    r_il2.font.size = Pt(10.2)
+    r_il2.font.italic = True
+    r_il2.font.color.rgb = MUTED
+
+    p_il3 = tf_il.add_paragraph()
+    p_il3.space_after = Pt(10)
+    r_il3 = p_il3.add_run()
+    r_il3.text = "Δθ = 0  (Ağırlık Sabit)"
+    r_il3.font.name = FONT_NAME
+    r_il3.font.size = Pt(11.5)
+    r_il3.font.bold = True
+    r_il3.font.color.rgb = NAVY
+
+    for btxt in [
+        "•  Gradyan güncellemesi yok",
+        "•  Tek ileri yayılım (forward pass)",
+        "•  Bağlamdaki örneklerden görevi anında tanır",
+        "•  Aynı model anında başka göreve geçer",
+    ]:
+        pb = tf_il.add_paragraph()
+        pb.space_after = Pt(6)
+        pb.line_spacing = 1.15
+        rb = pb.add_run()
+        rb.text = btxt
+        rb.font.name = FONT_NAME
+        rb.font.size = Pt(11.0)
+        rb.font.color.rgb = INK
+
+    # Right 3 sequence cards (showing 3 distinct tasks in one forward pass)
+    seq_cards = [
+        (
+            "Bağlam #1 — Aritmetik",
+            ["5 + 8 = 13", "7 + 2 = 9", "1 + 0 = 1", "3 + 4 = 7"],
+            "9 + 8 = ",
+            "17",
+            "Örüntü: Toplama  →  Tahmin: 17",
+        ),
+        (
+            "Bağlam #2 — Kelime Düzeltme",
+            ["gaot => goat", "sakne => snake", "brid => bird", "fsih => fish"],
+            "cmihp => ",
+            "chimp",
+            "Örüntü: Harf düzeltme  →  chimp",
+        ),
+        (
+            "Bağlam #3 — Çeviri (EN → TR)",
+            ["thanks => teşekkürler", "hello => merhaba", "water => su", "bread => ekmek"],
+            "cheese => ",
+            "peynir",
+            "Örüntü: Çeviri  →  peynir",
+        ),
+    ]
+
+    card_w = 2.98
+    card_xs = [3.24, 6.42, 9.60]  # 9.60 + 2.98 = 12.58 exact right margin
+    for idx, (ctitle, demos, q_prefix, q_ans, cfoot) in enumerate(seq_cards):
+        cx = card_xs[idx]
+
+        # Card outer frame
+        cbox = s4.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(cx), Inches(il_y), Inches(card_w), Inches(il_h))
+        cbox.fill.solid()
+        cbox.fill.fore_color.rgb = WHITE
+        cbox.line.color.rgb = RULE
+        cbox.line.width = Pt(0.9)
+
+        # Thin navy top accent strip
+        ctop = s4.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(cx), Inches(il_y), Inches(card_w), Inches(0.045))
+        ctop.fill.solid()
+        ctop.fill.fore_color.rgb = NAVY
+        ctop.line.fill.background()
+
+        # Card header strip
+        chdr = s4.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(cx), Inches(il_y + 0.045), Inches(card_w), Inches(0.38))
+        chdr.fill.solid()
+        chdr.fill.fore_color.rgb = SOFT_BG
+        chdr.line.fill.background()
+        add_line(s4, cx, il_y + 0.425, cx + card_w, il_y + 0.425, RULE, 0.75)
+
+        tb_ch = s4.shapes.add_textbox(Inches(cx + 0.12), Inches(il_y + 0.09), Inches(card_w - 0.24), Inches(0.28))
+        tf_ch = tb_ch.text_frame
+        tf_ch.margin_left = tf_ch.margin_right = tf_ch.margin_top = tf_ch.margin_bottom = 0
+        p_ch = tf_ch.paragraphs[0]
+        p_ch.alignment = PP_ALIGN.CENTER
+        r_ch = p_ch.add_run()
+        r_ch.text = ctitle
+        r_ch.font.name = FONT_NAME
+        r_ch.font.size = Pt(11.8)
+        r_ch.font.bold = True
+        r_ch.font.color.rgb = NAVY
+
+        # Vertical downward arrow inside card (visual metaphor of Inner Loop / In-Context flow)
+        add_arrow_line(s4, cx + 0.20, il_y + 0.56, cx + 0.20, il_y + 2.26, NAVY, 1.5)
+
+        # Demonstration lines + highlighted query/prediction
+        tb_cb = s4.shapes.add_textbox(Inches(cx + 0.38), Inches(il_y + 0.54), Inches(card_w - 0.50), Inches(1.26))
+        tf_cb = tb_cb.text_frame
+        tf_cb.word_wrap = True
+        tf_cb.margin_left = tf_cb.margin_right = tf_cb.margin_top = tf_cb.margin_bottom = 0
+        for di, dline in enumerate(demos):
+            pd = tf_cb.paragraphs[0] if di == 0 else tf_cb.add_paragraph()
+            pd.alignment = PP_ALIGN.LEFT
+            pd.space_after = Pt(5.5)
+            rd = pd.add_run()
+            rd.text = dline
+            rd.font.name = FONT_MONO
+            rd.font.size = Pt(11.0)
+            rd.font.color.rgb = INK
+
+        # Subtle divider between demonstrations and target prompt
+        add_line(s4, cx + 0.38, il_y + 1.85, cx + card_w - 0.16, il_y + 1.85, RULE, 0.75)
+
+        # Target query + predicted completion
+        tb_cq = s4.shapes.add_textbox(Inches(cx + 0.38), Inches(il_y + 1.95), Inches(card_w - 0.50), Inches(0.36))
+        tf_cq = tb_cq.text_frame
+        tf_cq.margin_left = tf_cq.margin_right = tf_cq.margin_top = tf_cq.margin_bottom = 0
+        pq = tf_cq.paragraphs[0]
+        pq.alignment = PP_ALIGN.LEFT
+        rq1 = pq.add_run()
+        rq1.text = q_prefix
+        rq1.font.name = FONT_MONO
+        rq1.font.size = Pt(11.5)
+        rq1.font.bold = True
+        rq1.font.color.rgb = INK
+        rq2 = pq.add_run()
+        rq2.text = q_ans
+        rq2.font.name = FONT_MONO
+        rq2.font.size = Pt(11.5)
+        rq2.font.bold = True
+        rq2.font.color.rgb = NAVY
+
+        # Card footer strip
+        cft = s4.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(cx), Inches(il_y + il_h - 0.40), Inches(card_w), Inches(0.40))
+        cft.fill.solid()
+        cft.fill.fore_color.rgb = SOFT_BG
+        cft.line.fill.background()
+        add_line(s4, cx, il_y + il_h - 0.40, cx + card_w, il_y + il_h - 0.40, RULE, 0.75)
+
+        tb_cf = s4.shapes.add_textbox(Inches(cx + 0.10), Inches(il_y + il_h - 0.33), Inches(card_w - 0.20), Inches(0.28))
+        tf_cf = tb_cf.text_frame
+        tf_cf.margin_left = tf_cf.margin_right = tf_cf.margin_top = tf_cf.margin_bottom = 0
+        p_cf = tf_cf.paragraphs[0]
+        p_cf.alignment = PP_ALIGN.CENTER
+        r_cf = p_cf.add_run()
+        r_cf.text = cfoot
+        r_cf.font.name = FONT_NAME
+        r_cf.font.size = Pt(10.2)
+        r_cf.font.italic = True
+        r_cf.font.color.rgb = NAVY
+
+    # --- 3. BOTTOM SUMMARY NOTE STRIP ---
+    add_note_strip(
+        s4, 0.75, 5.96, 11.83, 0.84,
+        "Özet Fark: ",
+        "Dış döngü (ön-eğitim) binlerce genel beceriyi gradyanlarla ağırlıklara işler (Δθ ≠ 0); iç döngü (çıkarım) ise ağırlıkları hiç değiştirmeden (Δθ = 0) yalnızca bağlamdaki birkaç örnekle ilgili beceriyi anında etkinleştirir.",
+        font_size=13.8,
     )
 
     set_notes(
         s4,
-        "Bu grafik makalenin kalbini özetliyor. Üstteki mor ok, normal eğitim sürecimiz: model internetteki yüz milyarlarca kelimeyi okurken aslında çeviri, toplama, kelime düzeltme gibi binlerce alt kalıbı tek bir 'sonraki kelimeyi tahmin et' hedefiyle öğreniyor. Alttaki dikey mavi oklar ise test anı: artık hiçbir gradyan güncellemesi yok, model sadece bağlama yazdığımız birkaç örneğe bakarak hangi beceriyi kullanacağını anlıyor.",
+        "Bu şema makalenin kalbini — iki katmanlı Meta-Öğrenme mekanizmasını — özetliyor. Üstteki kırmızı şerit Dış Döngü (Outer Loop): model 300 milyar token okurken gradyan inişiyle ağırlıklarını güncelliyor (Δθ ≠ 0) ve toplama, harf düzeltme, çeviri gibi binlerce alt beceriyi ağırlıklarına kodluyor. Eğitim bittiğinde ağırlıklar donduruluyor. Alttaki üç lacivert kutu ise İç Döngü (Inner Loop): artık ağırlıklar sabit (Δθ = 0); model yalnızca bağlam penceresine yazdığımız birkaç örneğe bakarak tek bir ileri yayılımla hangi beceriyi kullanacağını anlıyor ve yanıtı üretiyor.",
     )
 
     # =========================================================================
@@ -844,86 +1105,67 @@ def build_presentation() -> None:
     )
 
     # =========================================================================
-    # SLIDE 8: HESAPLAMA VE ÖLÇEKLEME YASASI (Figure 3.1)
-    # =========================================================================
-    s8 = prs.slides.add_slide(blank)
-    add_header_footer(s8, "Ölçekleme Yasaları", "Hesaplama Maliyeti ve Güç Yasası (Power-Law Scaling)", 9)
-
-    add_bullets(
-        s8, 0.75, 1.55, 5.55, 5.05,
-        [
-            ("Hesaplama formülü (C ≈ 6·N·D): ",
-             "Parametre başına ileri geçiş 2 FLOP, geri geçiş 4 FLOP tutar. GPT-3 175B toplam 3,640 PetaFLOP-gün (3.14×10²³ FLOP) harcamıştır."),
-            ("Kayıp düzleşmeden düşüyor: ",
-             "100 bin parametreden 175 milyara kadar 6 büyüklük mertebesi boyunca doğrulama kaybı pürüzsüz bir güç yasasını izler: L(C) = 2.57 · C⁻⁰·⁰⁴⁸."),
-            ("Aşırı ezber (overfitting) yok: ",
-             "300B token boyunca eğitim ve doğrulama kayıpları arasındaki makas 175B modelde bile neredeyse açılmaz."),
-            ("Model büyüdükçe bağlam verimi artar: ",
-             "Büyük modeller, prompt içine verilen K örnekten küçük modellere göre çok daha hızlı faydalanır."),
-        ],
-        font_size=15.0, space_after=15,
-    )
-
-    add_picture_clean(
-        s8, "fig3_1_power_law_compute.png", 6.55, 1.50, 6.05, 5.15,
-        "Şekil 3.1 (Makale s. 11): 6 büyüklük mertebesi boyunca doğrulama kaybı güç yasası çizgisini takip ediyor.",
-    )
-
-    set_notes(
-        s8,
-        "Ölçekleme yasası makalenin bel kemiğidir. Sağdaki grafikte yatay eksen hesaplama gücü, dikey eksen doğrulama kaybı. 175 milyar parametreye çıktığımızda bile eğride bir doyuma ulaşma veya düzleşme görmüyoruz. Ayrıca önemli bir kıyaslama: 2.7B parametreli GPT-3 ile ondan 8 kat küçük RoBERTa-Large neredeyse aynı hesaplama bütçesini harcamış; çünkü büyük modeli daha az tokenda eğitmek daha verimli çıkmıştır.",
-    )
-
-    # =========================================================================
-    # SLIDE 9: GPT-3 NEREDE PARLADI? (Sade 3 sütunlu metin, grafik kargaşası yok)
+    # SLIDE 9: ZERO-SHOT / ONE-SHOT / FEW-SHOT BAŞARIM KIYASLAMASI
     # =========================================================================
     s9 = prs.slides.add_slide(blank)
-    add_header_footer(s9, "Temel Sonuçlar", "GPT-3 Nerede Çok Başarılı Oldu? (Dil, Bilgi ve Çeviri)", 10)
+    add_header_footer(s9, "Deneysel Sonuçlar", "Örnek Sayısı (K) Başarımı Nasıl Etkiliyor? (0-Shot vs 1-Shot vs Few-Shot)", 9)
 
-    cols = [
+    add_booktabs_table(
+        s9, 0.75, 1.46, 11.83, 2.95,
+        ["Görev (Benchmark)", "Zero-Shot (K=0)", "One-Shot (K=1)", "Few-Shot (K=15–64)", "Fine-Tuned Referans (Δθ ≠ 0)"],
+        [
+            ["TriviaQA  (Kapalı Kitap QA)", "%64.3", "%68.0", "%71.2", "%68.0  (RAG, açık-alan)"],
+            ["WebQuestions  (Soru-Cevap)", "%14.4", "%25.3", "%41.5", "%44.7  (T5-11B+SSM)"],
+            ["Natural Questions  (Soru-Cevap)", "%14.6", "%23.0", "%29.9", "%36.6  (T5-11B+SSM)"],
+            ["LAMBADA  (Son Kelime Tahmini)", "%76.2", "%72.5", "%86.4", "%68.0  (Önceki SOTA)"],
+            ["Winogrande  (Sağduyu / Zamir)", "%70.2", "%73.2", "%77.7", "%79.0  (RoBERTa)"],
+        ],
+        col_widths=[3.45, 1.85, 1.85, 2.18, 2.50],
+        font_size=13.5,
+        highlight_row=0,
+    )
+
+    exp_cols = [
         (
-            "Dil Modelleme & Tamamlama",
+            "1. Format Öğrenme Sıçraması",
             [
-                ("Penn Tree Bank: ", "Zero-shot perplexity 20.50 (eski rekor 35.8). İnternet öncesi veri olduğu için kirlenme riski sıfır."),
-                ("LAMBADA (%86.4): ", "Paragrafın son kelimesini tahmin etmede, 15 örnekle boşluk doldurma formatı verilince eski SOTA (%68.0) açık ara geçildi."),
-                ("Neden 1-Shot düştü? ", "Tek örnekte (%72.5) format gürültüsü oluşurken, 15 örnekte model kuralı kavradı."),
+                ("WebQS (%14.4 → %41.5): ",
+                 "Zero-Shot'ta model cevabı bilse bile kısa yanıt biçimini bilmez. Few-Shot örnekler beklenen formatı netleştirince skor yaklaşık 3 katına çıkar."),
             ],
         ),
         (
-            "Kapalı Kitap Soru-Cevap",
+            "2. 1-Shot Gürültüsü İstisnası",
             [
-                ("Harici arama yok: ", "Modelin önünde Wikipedia veya arama motoru (RAG) bulunmaz; tüm bilgi 175B ağırlıktadır."),
-                ("TriviaQA (%71.2): ", "Yalnızca 1 örnekle (%68.0) 21 milyon belgeli arama yapan RAG modelini yakaladı, Few-Shot'ta yeni SOTA kurdu."),
-                ("Format uyumu: ", "WebQuestions (%14.4 → %41.5) sıçraması, modelin bağlamdan kısa cevap stilini öğrendiğini gösterir."),
+                ("LAMBADA (%76.2 → %72.5 → %86.4): ",
+                 "One-Shot'ta yapay boşluk doldurma formatını tek örnekten öğrenmek gürültü yaratır; 15 örneğe çıkınca kural çözülür ve rekor gelir."),
             ],
         ),
         (
-            "Makine Çevirisi Asimetrisi",
+            "3. Tek Örnekle SOTA Yakalamak",
             [
-                ("Veri dağılımı: ", "Eğitim verisinin %93'ü İngilizce, yalnızca %7'si diğer dillerdir; paralel çeviri verisi yoktur."),
-                ("Yabancı dil → İngilizce: ", "Fr, De ve Ro → En yönlerinde (~40 BLEU) önceki denetimsiz çeviri SOTA'larını ~5 puan geçti."),
-                ("İngilizce → Yabancı dil: ", "Özellikle En → Rumence (21.0 BLEU) zayıf kaldı; sebebi İngilizce odaklı BPE tokenizer'dır."),
+                ("TriviaQA (%68.0 → %71.2): ",
+                 "Bilgi ön-eğitimde ağırlıklara işlenmişse tek bir örnek bile arama motorlu Fine-Tuned RAG modelini (%68.0) yakalamaya yeter; Few-Shot'ta geçer."),
             ],
         ),
     ]
 
     col_xs = [0.75, 4.82, 8.89]
-    for idx, (ctitle, citems) in enumerate(cols):
+    for idx, (ctitle, citems) in enumerate(exp_cols):
         cx = col_xs[idx]
-        add_bullets(s9, cx, 1.60, 3.72, 4.95, citems, font_size=14.2, space_after=13, heading=ctitle, heading_color=NAVY)
+        add_bullets(s9, cx, 4.65, 3.72, 2.10, citems, font_size=13.4, space_after=8, bullet_char="", heading=ctitle, heading_color=NAVY)
         if idx < 2:
-            add_line(s9, cx + 3.88, 1.60, cx + 3.88, 6.45, RULE, 0.75)
+            add_line(s9, cx + 3.88, 4.65, cx + 3.88, 6.72, RULE, 0.75)
 
     set_notes(
         s9,
-        "Standart NLP görevlerini 3 ana başlıkta topladım: Birincisi dil modellemede PTB ve LAMBADA'da ciddi rekorlar kırıldı. İkincisi, bence en çarpıcı sonuç TriviaQA: harici hiçbir belge aramadan sadece ağırlıklarından bilgi çekerek arama motorlu modelleri geçti. Üçüncüsü çeviri: verinin sadece %7'si İngilizce dışı olmasına rağmen yabancı dilden İngilizceye çeviride çok güçlü, fakat İngilizceden diğer dillere üretimde BPE tokenizer nedeniyle zayıf.",
+        "Slayt 5'te kavram olarak gördüğümüz Zero-Shot, One-Shot ve Few-Shot ayrımının gerçek benchmark skorlarına etkisini burada tek tabloda görüyoruz. Üç çarpıcı sonuç var: Birincisi, WebQuestions ve Natural Questions'ta örnek sayısı arttıkça skor 2-3 katına fırlıyor çünkü model örneklerden beklenen kısa yanıt formatını öğreniyor. İkincisi, LAMBADA'da ilginç bir istisna var: 1-Shot (%72.5), Zero-Shot'tan (%76.2) düşük kalıyor ama 15-Shot'ta %86.4'e çıkıyor. Üçüncüsü, TriviaQA'da harici arama motoru olmadan tek bir örnekle RAG modelini (%68.0) yakalayıp Few-Shot'ta (%71.2) geçiyor.",
     )
 
     # =========================================================================
     # SLIDE 10: SUPERGLUE (Figure 3.8 wide layout)
     # =========================================================================
     s10 = prs.slides.add_slide(blank)
-    add_header_footer(s10, "Temel Sonuçlar", "Veri Verimliliği ve İlk Çatlak: SuperGLUE", 11)
+    add_header_footer(s10, "Temel Sonuçlar", "Veri Verimliliği ve İlk Çatlak: SuperGLUE", 10)
 
     add_bullets(
         s10, 0.75, 1.46, 5.70, 1.70,
@@ -957,7 +1199,7 @@ def build_presentation() -> None:
     # SLIDE 11: EZBER Mİ, HESAPLAMA MI? (Figure 3.10 right column)
     # =========================================================================
     s11 = prs.slides.add_slide(blank)
-    add_header_footer(s11, "Sentetik Görevler", "Ezberliyor mu, Hesaplıyor mu? Aritmetik ve Kelime Testleri", 12)
+    add_header_footer(s11, "Sentetik Görevler", "Ezberliyor mu, Hesaplıyor mu? Aritmetik ve Kelime Testleri", 11)
 
     add_bullets(
         s11, 0.75, 1.55, 5.55, 5.10,
@@ -986,7 +1228,7 @@ def build_presentation() -> None:
     # SLIDE 12: HABER ÜRETİMİ VE YENİ KELİMELER (Figure 3.13 right column)
     # =========================================================================
     s12 = prs.slides.add_slide(blank)
-    add_header_footer(s12, "Niteliksel Yetenekler", "İnsan Gözüyle Ayırt Edilemeyen Metinler ve Tek Tanımdan Öğrenme", 13)
+    add_header_footer(s12, "Niteliksel Yetenekler", "İnsan Gözüyle Ayırt Edilemeyen Metinler ve Tek Tanımdan Öğrenme", 12)
 
     add_bullets(
         s12, 0.75, 1.55, 5.55, 5.10,
@@ -1017,7 +1259,7 @@ def build_presentation() -> None:
     # SLIDE 13: VERİ KİRLENMESİ (Figure 4.2 wide layout)
     # =========================================================================
     s13 = prs.slides.add_slide(blank)
-    add_header_footer(s13, "Metodolojik Denetim", "Veri Kirlenmesi (Data Contamination): Model Kopya Çekti mi?", 14)
+    add_header_footer(s13, "Metodolojik Denetim", "Veri Kirlenmesi (Data Contamination): Model Kopya Çekti mi?", 13)
 
     add_bullets(
         s13, 0.75, 1.45, 5.70, 1.90,
@@ -1051,7 +1293,7 @@ def build_presentation() -> None:
     # SLIDE 14: SINIRLILIKLAR (TABLO 3 / 3 — Sade 4 satırlık özet tablo)
     # =========================================================================
     s14 = prs.slides.add_slide(blank)
-    add_header_footer(s14, "Eleştirel Analiz", "GPT-3 Nerede ve Neden Çöküyor? (Makalenin Öz-Eleştirisi)", 15)
+    add_header_footer(s14, "Eleştirel Analiz", "GPT-3 Nerede ve Neden Çöküyor? (Makalenin Öz-Eleştirisi)", 14)
 
     add_booktabs_table(
         s14, 0.75, 1.55, 11.83, 3.70,
@@ -1090,7 +1332,7 @@ def build_presentation() -> None:
     # SLIDE 15: TOPLUMSAL ETKİLER (Sade 3 sütun, kutusuz)
     # =========================================================================
     s15 = prs.slides.add_slide(blank)
-    add_header_footer(s15, "Toplumsal Etkiler", "Önyargı, Kötüye Kullanım ve Enerji Amortismanı", 16)
+    add_header_footer(s15, "Toplumsal Etkiler", "Önyargı, Kötüye Kullanım ve Enerji Amortismanı", 15)
 
     imp_cols = [
         (
@@ -1134,7 +1376,7 @@ def build_presentation() -> None:
     # SLIDE 16: 2020'DEN BUGÜNE MİRASI (Temiz 4 adımlı köprü)
     # =========================================================================
     s16 = prs.slides.add_slide(blank)
-    add_header_footer(s16, "Tarihsel Sentez", "2020'den Bugüne: GPT-3'ün Eksikleri Hangi Devrimleri Doğurdu?", 17)
+    add_header_footer(s16, "Tarihsel Sentez", "2020'den Bugüne: GPT-3'ün Eksikleri Hangi Devrimleri Doğurdu?", 16)
 
     add_bullets(
         s16, 0.75, 1.60, 11.7, 4.10,
@@ -1167,7 +1409,7 @@ def build_presentation() -> None:
     # SLIDE 18 (YENİ): 2020 (GPT-3) vs. GÜNÜMÜZ MODELLERİ
     # =========================================================================
     s18_cmp = prs.slides.add_slide(blank)
-    add_header_footer(s18_cmp, "Günümüzle Kıyaslama", "2020'deki GPT-3 ile Bugünün Modelleri Arasında Ne Değişti?", 18)
+    add_header_footer(s18_cmp, "Günümüzle Kıyaslama", "2020'deki GPT-3 ile Bugünün Modelleri Arasında Ne Değişti?", 17)
 
     add_bullets(
         s18_cmp, 0.75, 1.52, 5.50, 3.85,
@@ -1211,7 +1453,7 @@ def build_presentation() -> None:
     # SLIDE 19: SONUÇ VE TARTIŞMA (Q&A)
     # =========================================================================
     s17 = prs.slides.add_slide(blank)
-    add_header_footer(s17, "Sonuç ve Tartışma", "Temel Çıkarımlar ve Tartışma Soruları", 19)
+    add_header_footer(s17, "Sonuç ve Tartışma", "Temel Çıkarımlar ve Tartışma Soruları", 18)
 
     add_bullets(
         s17, 0.75, 1.60, 5.60, 4.40,

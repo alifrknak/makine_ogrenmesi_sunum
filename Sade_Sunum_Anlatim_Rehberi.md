@@ -1,4 +1,4 @@
-# GPT-3 Sade Sunum Anlatım Rehberi (19 Slayt)
+# GPT-3 Sade Sunum Anlatım Rehberi (18 Slayt)
 
 **Sunum Dosyası:** [GPT3_Sade_Yuksek_Lisans_Sunumu.pptx](file:///c:/Users/90535/source/yüksek_lisans/makine öğrenmesi_sunum/GPT3_Sade_Yuksek_Lisans_Sunumu.pptx)  
 **Makale:** *Language Models are Few-Shot Learners* — Tom B. Brown et al. (OpenAI, NeurIPS 2020, `arXiv:2005.14165`)  
@@ -13,9 +13,9 @@
 | Bölüm | Slaytlar | Ana Odak | Süre |
 | :--- | :--- | :--- | :--- |
 | **1. Giriş ve Ana Fikir** | Slayt 1–6 | Makale neyi değiştirdi? Fine-Tuning neden sorunlu? Meta-Learning, 0S/1S/FS & Fine-Tuning adım adım | ~7 dk |
-| **2. Mimari, Veri ve Ölçek** | Slayt 7–9 | GPT-3 modeli, 45 TB → 570 GB veri temizliği, 6ND ve Güç Yasası | ~5 dk |
-| **3. Deneysel Sonuçlar** | Slayt 10–13 | Dil/QA/Çeviri, SuperGLUE, Aritmetik ("ezber mi?"), Sahte Haber testi | ~6 dk |
-| **4. Eleştiri, Etik ve Bugün** | Slayt 14–19 | Veri kirlenmesi, çöktüğü yerler, toplumsal etki, 2020→Bugün kıyası & Q&A | ~7 dk |
+| **2. Mimari ve Veri** | Slayt 7–8 | GPT-3 modeli, 45 TB → 570 GB veri temizliği | ~3 dk |
+| **3. Deneysel Sonuçlar** | Slayt 9–12 | 0S/1S/FS Tablosu, SuperGLUE, Aritmetik ("ezber mi?"), Sahte Haber testi | ~6 dk |
+| **4. Eleştiri, Etik ve Bugün** | Slayt 13–18 | Veri kirlenmesi, çöktüğü yerler, toplumsal etki, 2020→Bugün kıyası & Q&A | ~7 dk |
 
 ---
 
@@ -59,14 +59,14 @@
 
 ### Slayt 4 — Nasıl Çalışıyor? Meta-Öğrenme (Dış ve İç Döngü) (~1.5 dk)
 - **Bu Slaytın Tek Mesajı:** Ağırlık güncellemesi sadece ön-eğitimde (*Outer Loop*) olur; çıkarım anında (*Inner Loop*) ağırlıklar sabitken aktivasyonlar üzerinden adaptasyon gerçekleşir.
-- **Nereye İşaret Etmeli?** Şekil 1.1'de üstteki **mor yatay ok** (*outer loop / SGD*) ve alttaki **dikey mavi bloklar** (*inner loop / in-context learning*).
+- **Nereye İşaret Etmeli?** Üstteki **bordo yatay şerit ve ok** (*Dış Döngü / Ön-Eğitim, $\Delta\theta \neq 0$*), ortadaki **ağırlık dondurma geçişi** ve alttaki **lacivert 3 bağlam kartı** (*İç Döngü / Bağlam İçi Öğrenme, $\Delta\theta = 0$*).
 - **Konuşma Metni:**
   > "Makale bu olayı iki katmanlı bir **Meta-Öğrenme** süreci olarak açıklıyor.
   >
-  > Grafikte üstteki mor oka bakalım: Bu bizim bildiğimiz klasik ön-eğitim, yani **Dış Döngü (Outer Loop)**. Model internetten 300 milyar token okurken gradyan inişiyle ağırlıklarını güncelliyor. İnternet metinlerinin içinde doğal olarak toplama işlemleri, kelime düzeltmeleri, çeviriler, soru-cevaplar zaten var; model tek bir 'sonraki kelimeyi tahmin et' hedefiyle tüm bu örüntüleri ağırlıklarına işliyor.
+  > Üstteki bordo şeride bakalım: Bu bizim bildiğimiz klasik ön-eğitim, yani **Dış Döngü (Outer Loop)**. Model internetten 300 milyar token okurken gradyan inişiyle ağırlıklarını sürekli güncelliyor ($\Delta\theta \neq 0$). İnternet metinlerinin içinde doğal olarak toplama işlemleri, kelime düzeltmeleri, çeviriler zaten var; model tek bir 'sonraki kelimeyi tahmin et' hedefiyle tüm bu örüntüleri ağırlıklarına işliyor.
   >
-  > Alttaki dikey mavi kutular ise **İç Döngü (Inner Loop)**, yani *In-Context Learning*. Artık eğitim bitti ve ağırlıklar kilitli ($\Delta\theta = 0$). Siz modele bağlam içinde örneğin 3–5 İngilizce-Türkçe çifti verdiğinizde, model ileri yayılım (*forward pass*) aktivasyonları içinde 'ha, benden şu an çeviri isteniyor' diyerek ilgili beceriyi aktive ediyor."
-- **Geçiş:** *"Şimdi İngilizce-Türkçe çeviri örneği üzerinden bu ayarların adım adım nasıl çalıştığına bakalım."*
+  > Eğitim bittiğinde ağırlıklar tamamen donduruluyor. Alttaki üç lacivert kutu ise **İç Döngü (Inner Loop)**, yani *In-Context Learning*. Artık gradyan güncellemesi yok ($\Delta\theta = 0$). Siz modele bağlam içinde örneğin 3 toplama örneği, 3 harf düzeltme örneği ya da 3 İngilizce-Türkçe çeviri verdiğinizde, model tek bir ileri yayılım (*forward pass*) içinde örüntüyü yakalayıp ilgili beceriyi anında aktive ediyor."
+- **Geçiş:** *"Şimdi en sağdaki İngilizce-Türkçe çeviri örneği (`cheese => peynir`) üzerinden bu bağlam içi ayarların adım adım nasıl çalıştığına bakalım."*
 
 ---
 
@@ -118,37 +118,24 @@
   > "Ham internet verisi — yani 45 terabaytlık *Common Crawl* — spam, bozuk kod ve tekrarlarla doludur. Yazarlar önce WebText, Wikipedia ve kitapları 'kaliteli' kabul eden bir sınıflandırıcı eğitip Common Crawl'ı **45 TB'tan 570 GB'a** indiriyor ve kopya belgeleri (*MinHashLSH*) temizliyor. Burada sert bir eşik yerine olasılıksal **Pareto seçimi ($\alpha=9$)** kullanıyorlar ki düşük puanlı ama farklı alanlardan gelen çeşitlilik tamamen kaybolmasın.
   >
   > Tabloda asıl dikkat etmemiz gereken mantık sağ sütun: Veri setleri boyutlarına göre değil, **kalitelerine göre** örnekleniyor. 410 milyar tokenlık Common Crawl'ın eğitim boyunca yarısı bile bitmezken (**0.44 epoch**), sadece 3 milyar tokenlık İngilizce Wikipedia tam **3.4 kez** okunuyor. Yani yazarlar daha kaliteli veri uğruna Wikipedia'ya hafifçe fazla uyum sağlamayı bilinçli olarak göze alıyor."
-- **Geçiş:** *"Bu dev eğitimin hesaplama maliyeti ne kadar tuttu ve modeli büyütmek gerçekten işe yaradı mı?"*
+- **Geçiş:** *"Peki bu devasa veriyle eğitilen GPT-3'te örnek sayısını (0-Shot, 1-Shot, Few-Shot) artırmak gerçek benchmark skorlarını nasıl etkiliyor?"*
 
 ---
 
-### Slayt 9 — Hesaplama Maliyeti ve Güç Yasası (Power-Law Scaling) (~1.5 dk)
-- **Bu Slaytın Tek Mesajı:** $C \approx 6ND$ (~3,640 PF-gün); 6 büyüklük mertebesi boyunca kayıp güç yasasıyla düşüyor ve 175B modelde bile ezber (overfitting) yok.
-- **Nereye İşaret Etmeli?** Şekil 3.1'deki kesikli teorik doğruya ($L = 2.57 \cdot C^{-0.048}$) ve sağ alttaki en büyük modelin hâlâ aşağı yönlü devam ettiğine.
+### Slayt 9 — Örnek Sayısı ($K$) Başarımı Nasıl Etkiliyor? (~1.5 dk)
+- **Bu Slaytın Tek Mesajı:** Bağlamdaki örnek sayısı arttıkça (0S $\rightarrow$ 1S $\rightarrow$ FS) GPT-3 görev formatını kavrar ve birçok görevde ince ayarlı (*fine-tuned*) modelleri yakalar veya geçer.
+- **Nereye İşaret Etmeli?** Tabloda **WebQuestions (`%14.4 → %41.5`)** sıçramasına, **LAMBADA (`%76.2 → %72.5 → %86.4`)** düşüş-yükselişine ve **TriviaQA (`%68.0 → %71.2`)** satırına.
 - **Konuşma Metni:**
-  > "Eğitim maliyetini basit bir formülle hesaplıyoruz: $C \approx 6 \cdot N \cdot D$. Her parametre için ileri geçişte 2 FLOP (çarpma+toplama), geri geçişte 4 FLOP harcanır; toplam 6 FLOP. 175 milyar parametre ve 300 milyar token çarpıldığında **3,640 PetaFLOP-gün** gibi muazzam bir hesaplama gücü ortaya çıkıyor.
+  > "Slayt 5'te kavram olarak gördüğümüz Zero-Shot, One-Shot ve Few-Shot ayarlarının gerçek görev skorlarına etkisini bu tabloda yan yana görüyoruz. Tablodan üç önemli çıkarım yapabiliriz:
   >
-  > Sağdaki grafik bu yatırımın karşılığını gösteriyor: 100 bin parametreden 175 milyar parametreye tam 6 büyüklük mertebesi boyunca doğrulama kaybı neredeyse cetvelle çizilmiş gibi pürüzsüz bir **güç yasasını** izliyor. Eğride bir düzleşme veya doyuma ulaşma yok. Dahası, eğitim ve doğrulama kayıpları paralel ilerliyor — yani 175B model bile 300B tokenda aşırı ezbere (*overfitting*) düşmüyor."
-- **Geçiş:** *"Kayıp düşüyor ama asıl soru şu: Gerçek NLP görevlerinde ne oluyor?"*
+  > 1. **Format öğrenme sıçraması:** **WebQuestions** (`%14.4 → %41.5`) ve **Natural Questions** (`%14.6 → %29.9`) görevlerinde örnek sayısı arttıkça skor 2–3 katına fırlıyor. Çünkü model cevabı bilse bile Zero-Shot'ta beklenen kısa yanıt formatını bilemiyor; örnekler formatı öğretiyor.
+  > 2. **1-Shot gürültüsü istisnası:** **LAMBADA**'da ilginç bir durum var: One-Shot (`%72.5`), Zero-Shot'tan (`%76.2`) biraz düşük kalıyor. Çünkü yapay boşluk doldurma formatını tek örnekle anlamak gürültü yaratıyor; ama 15 örneğe çıkınca format çözülüyor ve **`%86.4`** ile rekor geliyor.
+  > 3. **Tek örnekle SOTA yakalamak:** **TriviaQA**'da modelin önünde hiçbir arama motoru yok. Bilgi ön-eğitimde ağırlıklara işlendiği için tek bir örnekle arama yapan Fine-Tuned RAG modelini (`%68.0`) yakalıyor, Few-Shot'ta (`%71.2`) geçiyor."
+- **Geçiş:** *"Daha karmaşık dil anlama görevlerinde, yani SuperGLUE'da örnek sayısının etkisi nasıl görünüyor? Şimdi ona bakalım."*
 
 ---
 
-### Slayt 10 — GPT-3 Nerede Çok Başarılı Oldu? (Dil, Bilgi ve Çeviri) (~1.5 dk)
-- **Bu Slaytın Tek Mesajı:** GPT-3 dil tamamlamada (LAMBADA %86.4), arama motoru olmadan bilgi çağırmada (TriviaQA %71.2) ve İngilizceye çeviride (~40 BLEU) çığır açtı.
-- **Nereye İşaret Etmeli?** Soldan sağa 3 sütunu sırayla özetle; özellikle ortadaki **TriviaQA (%71.2)** ve sağdaki **çeviri asimetrisini** vurgula.
-- **Konuşma Metni:**
-  > "Makaledeki onlarca benchmarkı boğulmadan 3 ana başarı hikayesinde toplayabiliriz.
-  >
-  > İlki **Dil Modelleme**: İnternet öncesi bir veri seti olan Penn Tree Bank'te sıfır örnekle rekor kırdı. Paragrafın son kelimesini tahmin eden **LAMBADA**'da ise boşluk doldurma formatıyla 15 örnek verildiğinde **%86.4** ile eski SOTA'yı (%68) 18 puan geçti. *(İlginç bir not: tek örnekte %72.5'e düşüyor çünkü 1 örnek yapay formatı öğretmeye yetmiyor, 15 örnekte kuralı söküyor.)*
-  >
-  > İkincisi bence en etkileyici sonuç, **Kapalı Kitap Soru-Cevap**: Modelin önünde hiçbir arama motoru veya Wikipedia araması yok. Buna rağmen **TriviaQA**'da tek örnekle (%68) 21 milyon belgeli arama yapan RAG modelini yakalıyor, Few-Shot'ta **%71.2** ile yeni rekor kırıyor.
-  >
-  > Üçüncüsü **Makine Çevirisi**: Eğitim verisinin %93'ü İngilizce, sadece %7'si diğer diller. Paralel çeviri verisi olmadan yabancı dilden İngilizceye (~40 BLEU) çok güçlü çeviri yapıyor. Ama İngilizce'den özellikle Rumence'ye çeviride (21 BLEU) zayıf kalıyor; çünkü GPT-2'nin BPE tokenizer'ı İngilizceye göre optimize edilmiş."
-- **Geçiş:** *"Daha karmaşık dil anlama görevlerinde, yani SuperGLUE'da durum ne? Orada hem büyük bir başarı hem de ilk büyük çatlağı görüyoruz."*
-
----
-
-### Slayt 11 — Veri Verimliliği ve İlk Çatlak: SuperGLUE (~1.5 dk)
+### Slayt 10 — Veri Verimliliği ve İlk Çatlak: SuperGLUE (~1.5 dk)
 - **Bu Slaytın Tek Mesajı:** GPT-3 sadece 8 bağlam içi örnekle 125K etiketli BERT-Large'ı geçer (71.8 vs 69.0), ama WiC görevinde (%49.4) tamamen yazı-tura düzeyinde kalır.
 - **Nereye İşaret Etmeli?** Şekil 3.8'in **sağ panelinde** turuncu eğrinin $K=8$ çizgisinden önce kesikli `Fine-tuned BERT Large` çizgisini geçmesine işaret et.
 - **Konuşma Metni:**
@@ -159,7 +146,7 @@
 
 ---
 
-### Slayt 12 — Ezberliyor mu, Hesaplıyor mu? Aritmetik ve Kelime Testleri (~1.5 dk)
+### Slayt 11 — Ezberliyor mu, Hesaplıyor mu? Aritmetik ve Kelime Testleri (~1.5 dk)
 - **Bu Slaytın Tek Mesajı:** Aritmetikte 13B $\rightarrow$ 175B arasında ani sıçrama vardır ve bu ezber değildir (<%1 eşleşme + "elde var 1" hataları); ama kelimeyi tersten okuma (%0.44) BPE yüzünden çöker.
 - **Nereye İşaret Etmeli?** Şekil 3.10'da 13B'den 175B'ye fırlayan mavi/turuncu/yeşil (2 ve 3 basamaklı) eğrilere işaret et.
 - **Konuşma Metni:**
@@ -172,7 +159,7 @@
 
 ---
 
-### Slayt 13 — İnsan Gözüyle Ayırt Edilemeyen Metinler ve Tek Tanımdan Öğrenme (~1.5 dk)
+### Slayt 12 — İnsan Gözüyle Ayırt Edilemeyen Metinler ve Tek Tanımdan Öğrenme (~1.5 dk)
 - **Bu Slaytın Tek Mesajı:** 621 kişilik deneyde GPT-3 175B'nin yazdığı haberlerde insan tespiti %52'ye (yazı-tura sınırı) iner; ayrıca tek tanımdan uydurma kelimeleri doğru çekimleyebilir.
 - **Nereye İşaret Etmeli?** Şekil 3.13'te yukarıdaki `control (86%)` çizgisinden aşağıda `random chance (50%)` çizgisine inen eğriye.
 - **Konuşma Metni:**
@@ -185,7 +172,7 @@
 
 ---
 
-### Slayt 14 — Veri Kirlenmesi (Data Contamination): Model Kopya Çekti mi? (~1.5 dk)
+### Slayt 13 — Veri Kirlenmesi (Data Contamination): Model Kopya Çekti mi? (~1.5 dk)
 - **Bu Slaytın Tek Mesajı:** Temizlik kodundaki bir hata nedeniyle bazı test parçaları sızmış; yazarlar $N$-gram taramasıyla *Temiz vs. Kirli* kıyası yapmış ve genel başarının kopyadan gelmediğini göstermiştir.
 - **Nereye İşaret Etmeli?** Şekil 4.2'de yatay **0% çizgisi** etrafında toplanan noktalara işaret et.
 - **Konuşma Metni:**
@@ -196,7 +183,7 @@
 
 ---
 
-### Slayt 15 — GPT-3 Nerede ve Neden Çöküyor? *(Tablo 3)* (~1.5 dk)
+### Slayt 14 — GPT-3 Nerede ve Neden Çöküyor? *(Tablo 3)* (~1.5 dk)
 - **Bu Slaytın Tek Mesajı:** Çöküşler tesadüf değil; tek yönlü otoregresif dikkat, her tokena eşit kayıp (MLE) ve fiziksel dünya (*grounding*) eksikliğinin doğrudan sonucudur.
 - **Nereye İşaret Etmeli?** Tablodaki **1. satıra (Tek yönlü dikkat)** ve alttaki **Açık bilimsel soru** şeridine.
 - **Konuşma Metni:**
@@ -212,7 +199,7 @@
 
 ---
 
-### Slayt 16 — Toplumsal Etkiler: Önyargı, Kötüye Kullanım ve Enerji (~1.5 dk)
+### Slayt 15 — Toplumsal Etkiler: Önyargı, Kötüye Kullanım ve Enerji (~1.5 dk)
 - **Bu Slaytın Tek Mesajı:** İnternet ölçekli veri önyargıları taşır (%83 erkek meslek eğilimi), %1 hata kötüye kullanımda hâlâ insan denetimi gerektirir, enerji ise çıkarımda şaşırtıcı derecede düşüktür (~0.4 kWh/100 sayfa).
 - **Nereye İşaret Etmeli?** 3 sütunu dengeli şekilde geç: Önyargıdaki **-1.11 $\rightarrow$ -2.14** sıçraması ve enerjideki **0.4 kWh** rakamı akılda kalıcıdır.
 - **Konuşma Metni:**
@@ -227,11 +214,11 @@
 
 ---
 
-### Slayt 17 — 2020'den Bugüne: GPT-3'ün Eksikleri Hangi Devrimleri Doğurdu? (~1.5 dk)
+### Slayt 16 — 2020'den Bugüne: GPT-3'ün Eksikleri Hangi Devrimleri Doğurdu? (~1.5 dk)
 - **Bu Slaytın Tek Mesajı:** GPT-3'ün Bölüm 5'te itiraf ettiği 4 eksik, 2022–2026 arasındaki 4 büyük yapay zekâ devrimini doğrudan tetikledi.
 - **Nereye İşaret Etmeli?** 4 maddede soldaki "2020 eksiği" $\rightarrow$ sağdaki "modern çözüm" eşleşmelerini net vurgula.
 - **Konuşma Metni:**
-  > "Bu slayt makalenin tarihsel vizyonunu özetliyor. Az önce Slayt 15'te gördüğümüz 4 sınırlılık, sonraki 5 yılın neredeyse bütün büyük ML devrimlerini doğurdu:
+  > "Bu slayt makalenin tarihsel vizyonunu özetliyor. Az önce Slayt 14'te gördüğümüz 4 sınırlılık, sonraki 5 yılın neredeyse bütün büyük ML devrimlerini doğurdu:
   >
   > - **MLE hedefinin kullanıcı niyetini bilmemesi** $\rightarrow$ 2022'de **InstructGPT ve RLHF** ile aşıldı ve **ChatGPT** ortaya çıktı.
   > - **Çok basamaklı aritmetik ve mantık çöküşü** $\rightarrow$ Hesabı tek ileri geçişe sıkıştırmak yerine ara adımlara yayan **Chain-of-Thought** yaklaşımını doğurdu.
@@ -241,7 +228,7 @@
 
 ---
 
-### Slayt 18 — 2020'deki GPT-3 ile Bugünün Modelleri Arasında Ne Değişti? (~1.5 dk)
+### Slayt 17 — 2020'deki GPT-3 ile Bugünün Modelleri Arasında Ne Değişti? (~1.5 dk)
 - **Bu Slaytın Tek Mesajı:** 6 yılda veri, bağlam penceresi, akıl yürütme ve çok modluluk katlanarak gelişti; ancak hepsinin çekirdeğinde hâlâ GPT-3'ün kurduğu "ön-eğitim + bağlam içi öğrenme" paradigması var.
 - **Nereye İşaret Etmeli?** Solda 2020 sınırlarını (2.048 token, tek adımda tahmin), sağda bugünün çözümlerini (128K–1M+ bağlam, test-zamanı akıl yürütme ve araç kullanımı) karşılıklı göster.
 - **Konuşma Metni:**
@@ -257,7 +244,7 @@
 
 ---
 
-### Slayt 19 — Temel Çıkarımlar ve Tartışma Soruları (~1 dk)
+### Slayt 18 — Temel Çıkarımlar ve Tartışma Soruları (~1 dk)
 - **Bu Slaytın Tek Mesajı:** GPT-3 gradyansız adaptasyonu kanıtladı, ölçekleme yasasını doğruladı ve veri kirlenmesi/etikte şeffaflık standardı koydu.
 - **Konuşma Metni:**
   > "Özetlersek Brown ve arkadaşlarının 2020 çalışması üç kalıcı miras bıraktı: Tek bir dev modelin ağırlık güncellemeden (*in-context learning*) rekabetçi sonuçlar verebileceğini kanıtladı, güç yasası ölçeklemesinin devamlılığını gösterdi ve veri kirlenmesi ile önyargı analizinde dürüst bir bilimsel standart belirledi.

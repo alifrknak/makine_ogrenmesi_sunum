@@ -25,7 +25,7 @@ BURGUNDY = RGBColor(148, 36, 44)     # Restrained emphasis for warnings/weakness
 
 FONT_NAME = "Segoe UI"
 FONT_MONO = "Consolas"
-TOTAL_SLIDES = 18
+TOTAL_SLIDES = 20
 BURGUNDY_SOFT = RGBColor(250, 241, 242)  # Very subtle soft blush tint for gradient-update steps
 
 
@@ -919,7 +919,7 @@ def build_presentation() -> None:
     )
 
     # =========================================================================
-    # SLIDE 6 (YENİ): GELENEKSEL FINE-TUNING ADIM ADIM (Kıyaslama)
+    # SLIDE 6: GELENEKSEL FINE-TUNING ADIM ADIM (Kıyaslama)
     # =========================================================================
     s6_ft = prs.slides.add_slide(blank)
     add_header_footer(s6_ft, "Değerlendirme Yöntemi", "Geleneksel Fine-Tuning Adım Adım Nasıl Çalışır? (Kıyaslama)", 6)
@@ -1018,7 +1018,7 @@ def build_presentation() -> None:
     )
 
     # =========================================================================
-    # SLIDE 7: MİMARİ VE ÖLÇEK (TABLO 1 / 3 — Sade 4 satırlık tablo)
+    # SLIDE 8: MİMARİ VE ÖLÇEK (TABLO 1 / 3 — Sade 4 satırlık tablo)
     # =========================================================================
     s6 = prs.slides.add_slide(blank)
     add_header_footer(s6, "Mimari ve Ölçek", "GPT-3 Mimarisi ve Ölçeklenen Model Ailesi", 7)
@@ -1062,10 +1062,72 @@ def build_presentation() -> None:
     )
 
     # =========================================================================
-    # SLIDE 7: VERİ SETİ VE FİLTRELEME (TABLO 2 / 3 — Sade 5 satırlık tablo)
+    # SLIDE 9 (YENİ): DONANIM ALTYAPISI VE PARALELLİK
+    # =========================================================================
+    s_hw = prs.slides.add_slide(blank)
+    add_header_footer(s_hw, "Mimari ve Ölçek", "175 Milyar Parametreli Dev Model Nasıl Eğitildi?", 8)
+
+    hw_cols = [
+        (
+            "1. Donanım Altyapısı",
+            [
+                ("Microsoft V100 GPU Kümesi: ",
+                 "175B parametreli model tek bir ekran kartının belleğine sığmadığı için yüksek bant genişlikli bir V100 GPU kümesi üzerinde eğitilmiştir."),
+            ],
+        ),
+        (
+            "2. İki Yönlü Model Paralelliği",
+            [
+                ("Katman + Matris Bölme: ",
+                 "Bellek taşmasını önlemek için model hem katmanlar boyunca (derinlik) hem de matris çarpımlarının içinde (genişlik) birden fazla GPU'ya bölünmüştür."),
+            ],
+        ),
+        (
+            "3. Eğitim Dengesi",
+            [
+                ("Batch ↑  ve  Learning Rate ↓: ",
+                 "Büyük modellerde gradyan gürültüsü yüksek olduğu için Batch Size büyütülmüş (3.2M token), eğitim kararsızlığını önlemek için Learning Rate küçültülmüştür (0.6×10⁻⁴)."),
+            ],
+        ),
+    ]
+
+    hw_xs = [0.75, 4.82, 8.89]
+    for idx, (ctitle, citems) in enumerate(hw_cols):
+        cx = hw_xs[idx]
+        box = s_hw.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(cx), Inches(1.65), Inches(3.72), Inches(3.55))
+        box.fill.solid()
+        box.fill.fore_color.rgb = SOFT_BG
+        box.line.color.rgb = RULE
+        box.line.width = Pt(0.8)
+
+        bar = s_hw.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(cx), Inches(1.65), Inches(3.72), Inches(0.07))
+        bar.fill.solid()
+        bar.fill.fore_color.rgb = NAVY
+        bar.line.fill.background()
+
+        add_bullets(
+            s_hw, cx + 0.22, 1.92, 3.28, 3.05,
+            citems, font_size=14.8, space_after=10, bullet_char="",
+            heading=ctitle, heading_color=NAVY,
+        )
+
+    add_note_strip(
+        s_hw, 0.75, 5.55, 11.83, 1.05,
+        "Özet Çıkarım: ",
+        "Toplam 3,640 PF-günlük bu eğitim, ancak çoklu V100 kümesi, iki yönlü model paralelliği ve büyük batch + küçük adım dengesiyle kararlı biçimde tamamlanabilmiştir.",
+        font_size=14.5,
+    )
+
+    set_notes(
+        s_hw,
+        "Bu slaytta 175 milyar parametreli modelin pratikte nasıl eğitildiğini özetliyoruz. Tek bir GPU belleği bu ölçek için yetersiz olduğundan Microsoft'un yüksek bant genişlikli V100 GPU kümesi kullanılmıştır. Model hem katmanlar arasında hem de matris çarpımlarının içinde bölünerek iki yönlü paralellik sağlanmıştır. Ayrıca model büyüdükçe optimizasyon kararlılığını korumak için batch boyutu 3.2M tokene çıkarılırken öğrenme oranı 0.6e-4'e düşürülmüştür.",
+    )
+
+    # =========================================================================
+    # SLIDE 10: VERİ SETİ VE FİLTRELEME (TABLO 2 / 3 — Sade 5 satırlık tablo)
     # =========================================================================
     s7 = prs.slides.add_slide(blank)
-    add_header_footer(s7, "Eğitim Verisi", "45 TB Ham İnternet Verisinden 570 GB Temiz Derleme", 8)
+    add_header_footer(s7, "Eğitim Verisi", "45 TB Ham İnternet Verisinden 570 GB Temiz Derleme", 9)
 
     add_bullets(
         s7, 0.75, 1.48, 11.83, 1.50,
@@ -1105,10 +1167,10 @@ def build_presentation() -> None:
     )
 
     # =========================================================================
-    # SLIDE 9: ZERO-SHOT / ONE-SHOT / FEW-SHOT BAŞARIM KIYASLAMASI
+    # SLIDE 11: ZERO-SHOT / ONE-SHOT / FEW-SHOT BAŞARIM KIYASLAMASI
     # =========================================================================
     s9 = prs.slides.add_slide(blank)
-    add_header_footer(s9, "Deneysel Sonuçlar", "Örnek Sayısı (K) Başarımı Nasıl Etkiliyor? (0-Shot vs 1-Shot vs Few-Shot)", 9)
+    add_header_footer(s9, "Deneysel Sonuçlar", "Örnek Sayısı (K) Başarımı Nasıl Etkiliyor? (0-Shot vs 1-Shot vs Few-Shot)", 10)
 
     add_booktabs_table(
         s9, 0.75, 1.46, 11.83, 2.95,
@@ -1162,10 +1224,83 @@ def build_presentation() -> None:
     )
 
     # =========================================================================
-    # SLIDE 10: SUPERGLUE (Figure 3.8 wide layout)
+    # SLIDE 12 (YENİ): BAĞLAM PENCERESİ SINIRI VE ÖRNEK SAYISI (K)
+    # =========================================================================
+    s_ctx = prs.slides.add_slide(blank)
+    add_header_footer(s_ctx, "Deneysel Sonuçlar", "Neden Her Görevde Aynı Sayıda Örnek Verilmiyor?", 11)
+
+    add_bullets(
+        s_ctx, 0.75, 1.48, 11.83, 2.35,
+        [
+            ("Tek Seferde Okuma Limiti: ",
+             "GPT-3'ün tek seferde görebildiği metin alanı sabittir: 2.048 token (yaklaşık 1.500 kelime, yani ~3 sayfa metin)."),
+            ("Örnekler + Soru Aynı Kutuya Girmeli: ",
+             "Modele verdiğimiz örneklerin tamamı ve yeni soracağımız soru, hep birlikte bu 3 sayfalık alana sığmak zorundadır."),
+            ("En İyi Sayıyı Deneyerek Bulma: ",
+             "Yazarlar her görev için bu alana sığabilecek en iyi örnek sayısını (K) önceden test edip seçer; çünkü bazen çok fazla örnek yerine daha az ve net örnek daha iyi sonuç verir."),
+        ],
+        font_size=15.0, space_after=12,
+    )
+
+    ctx_cards = [
+        (
+            "Kısa Görevler → Çok Örnek Sığar",
+            "Tek satırlık genel kültür sorularında (ör. TriviaQA) her örnek yalnızca 1–2 cümle olduğu için bu 3 sayfalık alana 64 örnek rahatça sığar.",
+            NAVY,
+        ),
+        (
+            "Uzun Görevler → Az Örnek Sığar",
+            "Uzun bir okuma parçası ve sorular içeren testlerde (ör. SuperGLUE) tek bir örnek bile çok yer kapladığı için alan hemen dolar; bu yüzden mecburen daha az örnek (8–32 arası) verilir.",
+            BURGUNDY,
+        ),
+    ]
+
+    for idx, (ctitle, cbody, accent) in enumerate(ctx_cards):
+        cx = 0.75 if idx == 0 else 6.85
+        cw = 5.73
+        box = s_ctx.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(cx), Inches(4.15), Inches(cw), Inches(2.45))
+        box.fill.solid()
+        box.fill.fore_color.rgb = SOFT_BG
+        box.line.color.rgb = RULE
+        box.line.width = Pt(0.8)
+
+        bar = s_ctx.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(cx), Inches(4.15), Inches(0.08), Inches(2.45))
+        bar.fill.solid()
+        bar.fill.fore_color.rgb = accent
+        bar.line.fill.background()
+
+        tb = s_ctx.shapes.add_textbox(Inches(cx + 0.24), Inches(4.35), Inches(cw - 0.38), Inches(2.05))
+        tf = tb.text_frame
+        tf.word_wrap = True
+        tf.margin_left = tf.margin_right = tf.margin_top = tf.margin_bottom = 0
+
+        pt = tf.paragraphs[0]
+        pt.space_after = Pt(10)
+        rt = pt.add_run()
+        rt.text = ctitle
+        rt.font.name = FONT_NAME
+        rt.font.size = Pt(16.0)
+        rt.font.bold = True
+        rt.font.color.rgb = accent
+
+        pb = tf.add_paragraph()
+        pb.line_spacing = 1.25
+        rb = pb.add_run()
+        rb.text = cbody
+        rb.font.name = FONT_NAME
+        rb.font.size = Pt(14.5)
+        rb.font.color.rgb = INK
+
+    set_notes(
+        s_ctx,
+        "Jürinin sorabileceği önemli bir nokta: Neden her benchmarkta aynı sayıda örnek (örneğin hep 64) verilmiyor? Çünkü GPT-3'ün tek seferde okuyabileceği çalışma alanı 2.048 tokenla, yani yaklaşık 3 sayfalık metinle sınırlıdır. Hem örnekler hem yeni soru bu alana sığmalıdır. TriviaQA gibi tek cümlelik sorularda 64 örnek sığarken, SuperGLUE gibi uzun paragraflı testlerde alan hemen dolduğu için mecburen daha az örnek (8-32 arası) verilir.",
+    )
+
+    # =========================================================================
+    # SLIDE 13: SUPERGLUE (Figure 3.8 wide layout)
     # =========================================================================
     s10 = prs.slides.add_slide(blank)
-    add_header_footer(s10, "Temel Sonuçlar", "Veri Verimliliği ve İlk Çatlak: SuperGLUE", 10)
+    add_header_footer(s10, "Temel Sonuçlar", "Veri Verimliliği ve İlk Çatlak: SuperGLUE", 12)
 
     add_bullets(
         s10, 0.75, 1.46, 5.70, 1.70,
@@ -1199,7 +1334,7 @@ def build_presentation() -> None:
     # SLIDE 11: EZBER Mİ, HESAPLAMA MI? (Figure 3.10 right column)
     # =========================================================================
     s11 = prs.slides.add_slide(blank)
-    add_header_footer(s11, "Sentetik Görevler", "Ezberliyor mu, Hesaplıyor mu? Aritmetik ve Kelime Testleri", 11)
+    add_header_footer(s11, "Sentetik Görevler", "Ezberliyor mu, Hesaplıyor mu? Aritmetik ve Kelime Testleri", 13)
 
     add_bullets(
         s11, 0.75, 1.55, 5.55, 5.10,
@@ -1228,7 +1363,7 @@ def build_presentation() -> None:
     # SLIDE 12: HABER ÜRETİMİ VE YENİ KELİMELER (Figure 3.13 right column)
     # =========================================================================
     s12 = prs.slides.add_slide(blank)
-    add_header_footer(s12, "Niteliksel Yetenekler", "İnsan Gözüyle Ayırt Edilemeyen Metinler ve Tek Tanımdan Öğrenme", 12)
+    add_header_footer(s12, "Niteliksel Yetenekler", "İnsan Gözüyle Ayırt Edilemeyen Metinler ve Tek Tanımdan Öğrenme", 14)
 
     add_bullets(
         s12, 0.75, 1.55, 5.55, 5.10,
@@ -1259,7 +1394,7 @@ def build_presentation() -> None:
     # SLIDE 13: VERİ KİRLENMESİ (Figure 4.2 wide layout)
     # =========================================================================
     s13 = prs.slides.add_slide(blank)
-    add_header_footer(s13, "Metodolojik Denetim", "Veri Kirlenmesi (Data Contamination): Model Kopya Çekti mi?", 13)
+    add_header_footer(s13, "Metodolojik Denetim", "Veri Kirlenmesi (Data Contamination): Model Kopya Çekti mi?", 15)
 
     add_bullets(
         s13, 0.75, 1.45, 5.70, 1.90,
@@ -1293,7 +1428,7 @@ def build_presentation() -> None:
     # SLIDE 14: SINIRLILIKLAR (TABLO 3 / 3 — Sade 4 satırlık özet tablo)
     # =========================================================================
     s14 = prs.slides.add_slide(blank)
-    add_header_footer(s14, "Eleştirel Analiz", "GPT-3 Nerede ve Neden Çöküyor? (Makalenin Öz-Eleştirisi)", 14)
+    add_header_footer(s14, "Eleştirel Analiz", "GPT-3 Nerede ve Neden Çöküyor? (Makalenin Öz-Eleştirisi)", 16)
 
     add_booktabs_table(
         s14, 0.75, 1.55, 11.83, 3.70,
@@ -1332,7 +1467,7 @@ def build_presentation() -> None:
     # SLIDE 15: TOPLUMSAL ETKİLER (Sade 3 sütun, kutusuz)
     # =========================================================================
     s15 = prs.slides.add_slide(blank)
-    add_header_footer(s15, "Toplumsal Etkiler", "Önyargı, Kötüye Kullanım ve Enerji Amortismanı", 15)
+    add_header_footer(s15, "Toplumsal Etkiler", "Önyargı, Kötüye Kullanım ve Enerji Amortismanı", 17)
 
     imp_cols = [
         (
@@ -1376,7 +1511,7 @@ def build_presentation() -> None:
     # SLIDE 16: 2020'DEN BUGÜNE MİRASI (Temiz 4 adımlı köprü)
     # =========================================================================
     s16 = prs.slides.add_slide(blank)
-    add_header_footer(s16, "Tarihsel Sentez", "2020'den Bugüne: GPT-3'ün Eksikleri Hangi Devrimleri Doğurdu?", 16)
+    add_header_footer(s16, "Tarihsel Sentez", "2020'den Bugüne: GPT-3'ün Eksikleri Hangi Devrimleri Doğurdu?", 18)
 
     add_bullets(
         s16, 0.75, 1.60, 11.7, 4.10,
@@ -1409,7 +1544,7 @@ def build_presentation() -> None:
     # SLIDE 18 (YENİ): 2020 (GPT-3) vs. GÜNÜMÜZ MODELLERİ
     # =========================================================================
     s18_cmp = prs.slides.add_slide(blank)
-    add_header_footer(s18_cmp, "Günümüzle Kıyaslama", "2020'deki GPT-3 ile Bugünün Modelleri Arasında Ne Değişti?", 17)
+    add_header_footer(s18_cmp, "Günümüzle Kıyaslama", "2020'deki GPT-3 ile Bugünün Modelleri Arasında Ne Değişti?", 19)
 
     add_bullets(
         s18_cmp, 0.75, 1.52, 5.50, 3.85,
@@ -1453,7 +1588,7 @@ def build_presentation() -> None:
     # SLIDE 19: SONUÇ VE TARTIŞMA (Q&A)
     # =========================================================================
     s17 = prs.slides.add_slide(blank)
-    add_header_footer(s17, "Sonuç ve Tartışma", "Temel Çıkarımlar ve Tartışma Soruları", 18)
+    add_header_footer(s17, "Sonuç ve Tartışma", "Temel Çıkarımlar ve Tartışma Soruları", 20)
 
     add_bullets(
         s17, 0.75, 1.60, 5.60, 4.40,

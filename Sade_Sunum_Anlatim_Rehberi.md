@@ -1,4 +1,4 @@
-# GPT-3 Sade Sunum Anlatım Rehberi (18 Slayt)
+# GPT-3 Sade Sunum Anlatım Rehberi (20 Slayt)
 
 **Sunum Dosyası:** [GPT3_Sade_Yuksek_Lisans_Sunumu.pptx](file:///c:/Users/90535/source/yüksek_lisans/makine öğrenmesi_sunum/GPT3_Sade_Yuksek_Lisans_Sunumu.pptx)  
 **Makale:** *Language Models are Few-Shot Learners* — Tom B. Brown et al. (OpenAI, NeurIPS 2020, `arXiv:2005.14165`)  
@@ -13,9 +13,9 @@
 | Bölüm | Slaytlar | Ana Odak | Süre |
 | :--- | :--- | :--- | :--- |
 | **1. Giriş ve Ana Fikir** | Slayt 1–6 | Makale neyi değiştirdi? Fine-Tuning neden sorunlu? Meta-Learning, 0S/1S/FS & Fine-Tuning adım adım | ~7 dk |
-| **2. Mimari ve Veri** | Slayt 7–8 | GPT-3 modeli, 45 TB → 570 GB veri temizliği | ~3 dk |
-| **3. Deneysel Sonuçlar** | Slayt 9–12 | 0S/1S/FS Tablosu, SuperGLUE, Aritmetik ("ezber mi?"), Sahte Haber testi | ~6 dk |
-| **4. Eleştiri, Etik ve Bugün** | Slayt 13–18 | Veri kirlenmesi, çöktüğü yerler, toplumsal etki, 2020→Bugün kıyası & Q&A | ~7 dk |
+| **2. Mimari ve Veri** | Slayt 7–9 | GPT-3 modeli, 175B donanım & paralellik, 45 TB → 570 GB veri temizliği | ~4 dk |
+| **3. Deneysel Sonuçlar** | Slayt 10–14 | 0S/1S/FS Tablosu, 2048 token sınırı ($K$ seçimi), SuperGLUE, Aritmetik, Sahte Haber testi | ~7 dk |
+| **4. Eleştiri, Etik ve Bugün** | Slayt 15–20 | Veri kirlenmesi, çöktüğü yerler, toplumsal etki, 2020→Bugün kıyası & Q&A | ~7 dk |
 
 ---
 
@@ -107,11 +107,22 @@
   > Makalede ölçeğin etkisini görmek için 125 milyondan 175 milyara kadar 8 farklı model eğitilmiş; burada tabloyu sadeleştirmek için 4 temsilci boyutu koydum. Hepsi sabit **300 milyar token** ile eğitilmiş.
   >
   > Tablodaki en önemli mühendislik detayı son iki sütun: Model büyüdükçe **Batch Size** 0.5 milyondan 3.2 milyona çıkarken, **Learning Rate** 10 kat düşürülüyor. Bunun teorik sebebi *Gradient Noise Scale*: devasa ağırlık matrislerinde büyük adım atmak eğitimi patlatır, büyük batch ise gradyan gürültüsünü dengeler."
-- **Geçiş:** *"Peki bu 175 milyar parametreli modele 300 milyar tokenlık eğitim verisi nasıl hazırlandı?"*
+- **Geçiş:** *"Peki bu 175 milyar parametreli dev model tek bir GPU'ya sığmadığına göre pratikte nasıl eğitildi? Hemen bakalım."*
 
 ---
 
-### Slayt 8 — 45 TB Ham İnternet Verisinden 570 GB Temiz Derleme *(Tablo 2)* (~1.5 dk)
+### Slayt 8 — 175 Milyar Parametreli Dev Model Nasıl Eğitildi? (~1 dk)
+- **Bu Slaytın Tek Mesajı:** 175B model tek GPU'ya sığmadığı için Microsoft'un V100 kümesinde iki yönlü model paralelliğiyle (katman + matris bölme) ve büyük batch / küçük adım dengesiyle eğitilmiştir.
+- **Nereye İşaret Etmeli?** Ortadaki 3 sütunu (**Donanım Altyapısı**, **İki Yönlü Model Paralelliği**, **Eğitim Dengesi**) soldan sağa hızlıca özetle.
+- **Konuşma Metni:**
+  > "Bu ölçekte bir modeli eğitmek ciddi bir sistem mühendisliği gerektiriyor. 175 milyar parametreli model tek bir ekran kartının belleğine sığmadığı için eğitim **Microsoft'un yüksek bant genişlikli V100 GPU kümesi** üzerinde yapılmış.
+  >
+  > Bellek taşmasını önlemek için **iki yönlü model paralelliği** uygulanmış: Model hem katmanlar boyunca (derinlik) hem de matris çarpımlarının içinde (genişlik) birden fazla GPU'ya bölünmüş. Eğitim dengesini korumak için de büyük modelde batch boyutu 3.2M tokene çıkarılırken, öğrenme oranı 0.6×10⁻⁴'e düşürülmüş. Toplamda 3,640 PF-günlük bu eğitim ancak bu dengeyle kararlı biçimde tamamlanabilmiş."
+- **Geçiş:** *"Donanımı ve mimariyi gördük; şimdi bu modele verilen 300 milyar tokenlık eğitim verisinin nasıl hazırlandığına bakalım."*
+
+---
+
+### Slayt 9 — 45 TB Ham İnternet Verisinden 570 GB Temiz Derleme *(Tablo 2)* (~1.5 dk)
 - **Bu Slaytın Tek Mesajı:** Ham internet çok gürültülüdür; veriler boyutlarıyla değil kaliteleriyle orantılı örneklenir (Wikipedia 3.4 kez, Common Crawl 0.44 kez).
 - **Nereye İşaret Etmeli?** Tablodaki ilk satır (**Common Crawl: 410B token $\rightarrow$ 0.44 kez**) ile son satır (**Wikipedia: 3B token $\rightarrow$ 3.4 kez**) arasındaki zıtlığa işaret et.
 - **Konuşma Metni:**
@@ -122,7 +133,7 @@
 
 ---
 
-### Slayt 9 — Örnek Sayısı ($K$) Başarımı Nasıl Etkiliyor? (~1.5 dk)
+### Slayt 10 — Örnek Sayısı ($K$) Başarımı Nasıl Etkiliyor? (~1.5 dk)
 - **Bu Slaytın Tek Mesajı:** Bağlamdaki örnek sayısı arttıkça (0S $\rightarrow$ 1S $\rightarrow$ FS) GPT-3 görev formatını kavrar ve birçok görevde ince ayarlı (*fine-tuned*) modelleri yakalar veya geçer.
 - **Nereye İşaret Etmeli?** Tabloda **WebQuestions (`%14.4 → %41.5`)** sıçramasına, **LAMBADA (`%76.2 → %72.5 → %86.4`)** düşüş-yükselişine ve **TriviaQA (`%68.0 → %71.2`)** satırına.
 - **Konuşma Metni:**
@@ -131,11 +142,24 @@
   > 1. **Format öğrenme sıçraması:** **WebQuestions** (`%14.4 → %41.5`) ve **Natural Questions** (`%14.6 → %29.9`) görevlerinde örnek sayısı arttıkça skor 2–3 katına fırlıyor. Çünkü model cevabı bilse bile Zero-Shot'ta beklenen kısa yanıt formatını bilemiyor; örnekler formatı öğretiyor.
   > 2. **1-Shot gürültüsü istisnası:** **LAMBADA**'da ilginç bir durum var: One-Shot (`%72.5`), Zero-Shot'tan (`%76.2`) biraz düşük kalıyor. Çünkü yapay boşluk doldurma formatını tek örnekle anlamak gürültü yaratıyor; ama 15 örneğe çıkınca format çözülüyor ve **`%86.4`** ile rekor geliyor.
   > 3. **Tek örnekle SOTA yakalamak:** **TriviaQA**'da modelin önünde hiçbir arama motoru yok. Bilgi ön-eğitimde ağırlıklara işlendiği için tek bir örnekle arama yapan Fine-Tuned RAG modelini (`%68.0`) yakalıyor, Few-Shot'ta (`%71.2`) geçiyor."
-- **Geçiş:** *"Daha karmaşık dil anlama görevlerinde, yani SuperGLUE'da örnek sayısının etkisi nasıl görünüyor? Şimdi ona bakalım."*
+- **Geçiş:** *"Burada tabloda $K=15\text{–}64$ gibi farklı örnek sayıları gördük. Peki neden her görevde aynı sayıda örnek verilmiyor?"*
 
 ---
 
-### Slayt 10 — Veri Verimliliği ve İlk Çatlak: SuperGLUE (~1.5 dk)
+### Slayt 11 — Neden Her Görevde Aynı Sayıda Örnek Verilmiyor? (~1 dk)
+- **Bu Slaytın Tek Mesajı:** GPT-3'ün tek seferde okuyabildiği alan 2.048 tokenla (~3 sayfa metin) sınırlıdır; bu yüzden kısa görevlere 64 örnek sığarken uzun paragraflı görevlere daha az örnek verilebilir.
+- **Nereye İşaret Etmeli?** Alttaki iki kutuya (**Kısa Görevler $\rightarrow$ Çok Örnek Sığar** vs. **Uzun Görevler $\rightarrow$ Az Örnek Sığar**) işaret et.
+- **Konuşma Metni:**
+  > "Sunumda akla gelebilecek çok doğal bir soru var: *'Neden her testte aynı sayıda örnek — mesela hep 64 örnek — vermiyoruz?'*
+  >
+  > Sebebi çok basit: GPT-3'ün tek seferde görebildiği çalışma alanı sabit ve **2.048 token**, yani yaklaşık **1.500 kelime (3 sayfa metin)** ile sınırlı. Modele gösterdiğimiz örneklerin tamamı ve yeni soracağımız soru hep birlikte bu 3 sayfalık kutuya sığmak zorunda.
+  >
+  > Dolayısıyla altta gördüğünüz gibi **TriviaQA** gibi tek cümlelik kısa sorularda 64 örnek bu alana rahatça sığarken; **SuperGLUE** gibi uzun okuma parçaları içeren görevlerde alan hemen dolduğu için mecburen daha az örnek (genelde 8–32 arası) veriliyor. Yazarlar da her görev için bu limite sığan en iyi $K$ değerini doğrulama setinde deneyerek seçiyor."
+- **Geçiş:** *"Şimdi SuperGLUE gibi uzun ve karmaşık dil anlama görevlerinde GPT-3'ün ne yaptığına bakalım."*
+
+---
+
+### Slayt 12 — Veri Verimliliği ve İlk Çatlak: SuperGLUE (~1.5 dk)
 - **Bu Slaytın Tek Mesajı:** GPT-3 sadece 8 bağlam içi örnekle 125K etiketli BERT-Large'ı geçer (71.8 vs 69.0), ama WiC görevinde (%49.4) tamamen yazı-tura düzeyinde kalır.
 - **Nereye İşaret Etmeli?** Şekil 3.8'in **sağ panelinde** turuncu eğrinin $K=8$ çizgisinden önce kesikli `Fine-tuned BERT Large` çizgisini geçmesine işaret et.
 - **Konuşma Metni:**
@@ -146,7 +170,7 @@
 
 ---
 
-### Slayt 11 — Ezberliyor mu, Hesaplıyor mu? Aritmetik ve Kelime Testleri (~1.5 dk)
+### Slayt 13 — Ezberliyor mu, Hesaplıyor mu? Aritmetik ve Kelime Testleri (~1.5 dk)
 - **Bu Slaytın Tek Mesajı:** Aritmetikte 13B $\rightarrow$ 175B arasında ani sıçrama vardır ve bu ezber değildir (<%1 eşleşme + "elde var 1" hataları); ama kelimeyi tersten okuma (%0.44) BPE yüzünden çöker.
 - **Nereye İşaret Etmeli?** Şekil 3.10'da 13B'den 175B'ye fırlayan mavi/turuncu/yeşil (2 ve 3 basamaklı) eğrilere işaret et.
 - **Konuşma Metni:**
@@ -159,7 +183,7 @@
 
 ---
 
-### Slayt 12 — İnsan Gözüyle Ayırt Edilemeyen Metinler ve Tek Tanımdan Öğrenme (~1.5 dk)
+### Slayt 14 — İnsan Gözüyle Ayırt Edilemeyen Metinler ve Tek Tanımdan Öğrenme (~1.5 dk)
 - **Bu Slaytın Tek Mesajı:** 621 kişilik deneyde GPT-3 175B'nin yazdığı haberlerde insan tespiti %52'ye (yazı-tura sınırı) iner; ayrıca tek tanımdan uydurma kelimeleri doğru çekimleyebilir.
 - **Nereye İşaret Etmeli?** Şekil 3.13'te yukarıdaki `control (86%)` çizgisinden aşağıda `random chance (50%)` çizgisine inen eğriye.
 - **Konuşma Metni:**
@@ -172,7 +196,7 @@
 
 ---
 
-### Slayt 13 — Veri Kirlenmesi (Data Contamination): Model Kopya Çekti mi? (~1.5 dk)
+### Slayt 15 — Veri Kirlenmesi (Data Contamination): Model Kopya Çekti mi? (~1.5 dk)
 - **Bu Slaytın Tek Mesajı:** Temizlik kodundaki bir hata nedeniyle bazı test parçaları sızmış; yazarlar $N$-gram taramasıyla *Temiz vs. Kirli* kıyası yapmış ve genel başarının kopyadan gelmediğini göstermiştir.
 - **Nereye İşaret Etmeli?** Şekil 4.2'de yatay **0% çizgisi** etrafında toplanan noktalara işaret et.
 - **Konuşma Metni:**
@@ -183,7 +207,7 @@
 
 ---
 
-### Slayt 14 — GPT-3 Nerede ve Neden Çöküyor? *(Tablo 3)* (~1.5 dk)
+### Slayt 16 — GPT-3 Nerede ve Neden Çöküyor? *(Tablo 3)* (~1.5 dk)
 - **Bu Slaytın Tek Mesajı:** Çöküşler tesadüf değil; tek yönlü otoregresif dikkat, her tokena eşit kayıp (MLE) ve fiziksel dünya (*grounding*) eksikliğinin doğrudan sonucudur.
 - **Nereye İşaret Etmeli?** Tablodaki **1. satıra (Tek yönlü dikkat)** ve alttaki **Açık bilimsel soru** şeridine.
 - **Konuşma Metni:**
@@ -199,7 +223,7 @@
 
 ---
 
-### Slayt 15 — Toplumsal Etkiler: Önyargı, Kötüye Kullanım ve Enerji (~1.5 dk)
+### Slayt 17 — Toplumsal Etkiler: Önyargı, Kötüye Kullanım ve Enerji (~1.5 dk)
 - **Bu Slaytın Tek Mesajı:** İnternet ölçekli veri önyargıları taşır (%83 erkek meslek eğilimi), %1 hata kötüye kullanımda hâlâ insan denetimi gerektirir, enerji ise çıkarımda şaşırtıcı derecede düşüktür (~0.4 kWh/100 sayfa).
 - **Nereye İşaret Etmeli?** 3 sütunu dengeli şekilde geç: Önyargıdaki **-1.11 $\rightarrow$ -2.14** sıçraması ve enerjideki **0.4 kWh** rakamı akılda kalıcıdır.
 - **Konuşma Metni:**
@@ -214,11 +238,11 @@
 
 ---
 
-### Slayt 16 — 2020'den Bugüne: GPT-3'ün Eksikleri Hangi Devrimleri Doğurdu? (~1.5 dk)
+### Slayt 18 — 2020'den Bugüne: GPT-3'ün Eksikleri Hangi Devrimleri Doğurdu? (~1.5 dk)
 - **Bu Slaytın Tek Mesajı:** GPT-3'ün Bölüm 5'te itiraf ettiği 4 eksik, 2022–2026 arasındaki 4 büyük yapay zekâ devrimini doğrudan tetikledi.
 - **Nereye İşaret Etmeli?** 4 maddede soldaki "2020 eksiği" $\rightarrow$ sağdaki "modern çözüm" eşleşmelerini net vurgula.
 - **Konuşma Metni:**
-  > "Bu slayt makalenin tarihsel vizyonunu özetliyor. Az önce Slayt 14'te gördüğümüz 4 sınırlılık, sonraki 5 yılın neredeyse bütün büyük ML devrimlerini doğurdu:
+  > "Bu slayt makalenin tarihsel vizyonunu özetliyor. Az önce Slayt 16'da gördüğümüz 4 sınırlılık, sonraki 5 yılın neredeyse bütün büyük ML devrimlerini doğurdu:
   >
   > - **MLE hedefinin kullanıcı niyetini bilmemesi** $\rightarrow$ 2022'de **InstructGPT ve RLHF** ile aşıldı ve **ChatGPT** ortaya çıktı.
   > - **Çok basamaklı aritmetik ve mantık çöküşü** $\rightarrow$ Hesabı tek ileri geçişe sıkıştırmak yerine ara adımlara yayan **Chain-of-Thought** yaklaşımını doğurdu.
@@ -228,7 +252,7 @@
 
 ---
 
-### Slayt 17 — 2020'deki GPT-3 ile Bugünün Modelleri Arasında Ne Değişti? (~1.5 dk)
+### Slayt 19 — 2020'deki GPT-3 ile Bugünün Modelleri Arasında Ne Değişti? (~1.5 dk)
 - **Bu Slaytın Tek Mesajı:** 6 yılda veri, bağlam penceresi, akıl yürütme ve çok modluluk katlanarak gelişti; ancak hepsinin çekirdeğinde hâlâ GPT-3'ün kurduğu "ön-eğitim + bağlam içi öğrenme" paradigması var.
 - **Nereye İşaret Etmeli?** Solda 2020 sınırlarını (2.048 token, tek adımda tahmin), sağda bugünün çözümlerini (128K–1M+ bağlam, test-zamanı akıl yürütme ve araç kullanımı) karşılıklı göster.
 - **Konuşma Metni:**
@@ -244,7 +268,7 @@
 
 ---
 
-### Slayt 18 — Temel Çıkarımlar ve Tartışma Soruları (~1 dk)
+### Slayt 20 — Temel Çıkarımlar ve Tartışma Soruları (~1 dk)
 - **Bu Slaytın Tek Mesajı:** GPT-3 gradyansız adaptasyonu kanıtladı, ölçekleme yasasını doğruladı ve veri kirlenmesi/etikte şeffaflık standardı koydu.
 - **Konuşma Metni:**
   > "Özetlersek Brown ve arkadaşlarının 2020 çalışması üç kalıcı miras bıraktı: Tek bir dev modelin ağırlık güncellemeden (*in-context learning*) rekabetçi sonuçlar verebileceğini kanıtladı, güç yasası ölçeklemesinin devamlılığını gösterdi ve veri kirlenmesi ile önyargı analizinde dürüst bir bilimsel standart belirledi.
